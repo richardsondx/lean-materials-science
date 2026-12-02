@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-materials-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 1. Other Lean work covers 5. Neither covers (the gap) 44. Total 50.
+Counts: Science in Lean covers 5. Other Lean work covers 5. Neither covers (the gap) 40. Total 50.
 
 ## Bonding and crystals (8)
 
@@ -12,10 +12,10 @@ Counts: Science in Lean covers 1. Other Lean work covers 5. Neither covers (the 
 | 1 | Vacancy defect test | Science in Lean covers | richardsondx/lean-materials-science, Floor.lean landed file, DefectType.isVacancy, vacancy proved true, dislocation proved false |
 | 2 | Crystal lattice types | Other Lean work covers | Physlib, CondensedMatter.Crystal module, module list checked at physlib.io on 2 Dec 2026 |
 | 3 | Bonds in a crystal lattice | Other Lean work covers | Physlib, CondensedMatter.Crystal.Bonds module, module list checked at physlib.io on 2 Dec 2026 |
-| 4 | Unit cell atom count | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 5 | Packing fraction of a lattice | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 6 | Miller index plane families | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 7 | Grain boundary energy sign | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 4 | Unit cell atom count | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02, CubicCell, atomsTimesEight, atomsPerCell, simple_atomsPerCell (1), bodyCentered_atomsPerCell (2), faceCentered_atomsPerCell (4), atomsPerCell_order |
+| 5 | Packing fraction of a lattice | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02, packingPerMille, simple_packing (524), bodyCentered_packing (680), faceCentered_packing (740), packing_order, packing_at_most_faceCentered, packing_add_empty |
+| 6 | Miller index plane families | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02, MillerIndex, SameFamily, doubled_sameFamily, diagonal_not_sameFamily, spacingDenomSq, spacingDenom_order, doubled_denomSq |
+| 7 | Grain boundary energy sign | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02, boundaryEnergyPerAreaMilliJ, totalBoundaryEnergyMilliJ, boundaryEnergyPerArea_pos, totalBoundaryEnergy_pos, totalBoundaryEnergy_mono, bulk_add_boundary_ge |
 | 8 | Dislocation Burgers vector | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 
 ## Phase diagrams and phase changes (7)

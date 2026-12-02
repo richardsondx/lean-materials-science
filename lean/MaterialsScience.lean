@@ -1,4 +1,5 @@
 import MaterialsScience.Floor
+import MaterialsScience.Core
 
 /-!
 # lean-materials-science
