@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-materials-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 5. Other Lean work covers 5. Neither covers (the gap) 40. Total 50.
+Counts: Science in Lean covers 9. Other Lean work covers 5. Neither covers (the gap) 36. Total 50.
 
 ## Bonding and crystals (8)
 
@@ -16,15 +16,15 @@ Counts: Science in Lean covers 5. Other Lean work covers 5. Neither covers (the 
 | 5 | Packing fraction of a lattice | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02, packingPerMille, simple_packing (524), bodyCentered_packing (680), faceCentered_packing (740), packing_order, packing_at_most_faceCentered, packing_add_empty |
 | 6 | Miller index plane families | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02, MillerIndex, SameFamily, doubled_sameFamily, diagonal_not_sameFamily, spacingDenomSq, spacingDenom_order, doubled_denomSq |
 | 7 | Grain boundary energy sign | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02, boundaryEnergyPerAreaMilliJ, totalBoundaryEnergyMilliJ, boundaryEnergyPerArea_pos, totalBoundaryEnergy_pos, totalBoundaryEnergy_mono, bulk_add_boundary_ge |
-| 8 | Dislocation Burgers vector | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 8 | Dislocation Burgers vector | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, BurgersVector, burgersAdd, burgersMagSq, burgersUnitX_magSq (1), burgers_opposite_cancel, burgersMagSq_nonneg |
 
 ## Phase diagrams and phase changes (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 9 | Lever rule phase shares | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 10 | Eutectic point behaviour | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 11 | Diffusion flux from a gradient, Fick law | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 9 | Lever rule phase shares | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, leverAlphaNum, leverBetaNum, lever_shares_sum, lever_at_alpha, lever_at_beta, lever_midpoint_perMille (500 each) |
+| 10 | Eutectic point behaviour | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, eutecticTempC (183), eutecticCompPct (62), gibbsFreedom, eutectic_invariant (0), melt_order, phases_at_eutectic |
+| 11 | Diffusion flux from a gradient, Fick law | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, fickFlux, fick_example (-15), fick_neg_of_pos, fick_pos_of_neg, fick_double_gradient, fick_neg_gradient |
 | 12 | Nucleation barrier form | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 13 | Grain growth with time | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 14 | Heat treatment hardening path | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
