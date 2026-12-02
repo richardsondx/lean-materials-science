@@ -242,4 +242,241 @@ theorem bulk_add_boundary_ge (bulk area : Nat) :
     bulk ≤ bulk + totalBoundaryEnergyMilliJ area :=
   Nat.le_add_right bulk _
 
+/-! ## Problem 8: Dislocation Burgers vector
+
+Rule: a Burgers circuit drawn around a dislocation fails to close.
+The closure failure is the Burgers vector `b`. It is conserved along
+the dislocation line and when dislocations meet at a node the vectors
+sum to zero. For a perfect dislocation in a cubic crystal `b` is one
+lattice translation, for example `(1, 0, 0)` in lattice units.
+Components are signed whole numbers, so opposite slip cancels.
+-/
+
+structure BurgersVector where
+  x : Int
+  y : Int
+  z : Int
+  deriving DecidableEq, Repr
+
+/-- No dislocation: the circuit closes, so the vector is zero. -/
+def burgersZero : BurgersVector := ⟨0, 0, 0⟩
+
+/-- One lattice translation along `x`: a perfect dislocation. -/
+def burgersUnitX : BurgersVector := ⟨1, 0, 0⟩
+
+/-- The opposite slip direction. -/
+def burgersNegUnitX : BurgersVector := ⟨-1, 0, 0⟩
+
+/-- Twice the unit translation. -/
+def burgersDoubleX : BurgersVector := ⟨2, 0, 0⟩
+
+/-- Componentwise sum: the vector of two dislocations taken together. -/
+def burgersAdd (a b : BurgersVector) : BurgersVector :=
+  ⟨a.x + b.x, a.y + b.y, a.z + b.z⟩
+
+/-- Squared length `x^2 + y^2 + z^2`, in lattice units. -/
+def burgersMagSq (b : BurgersVector) : Int :=
+  b.x ^ 2 + b.y ^ 2 + b.z ^ 2
+
+theorem burgersZero_magSq : burgersMagSq burgersZero = 0 := rfl
+
+theorem burgersUnitX_magSq : burgersMagSq burgersUnitX = 1 := rfl
+
+theorem burgersDoubleX_magSq : burgersMagSq burgersDoubleX = 4 := rfl
+
+/-- Adding no dislocation changes nothing. -/
+theorem burgersAdd_zero (b : BurgersVector) :
+    burgersAdd b burgersZero = b := by
+  cases b with
+  | mk x y z => simp [burgersAdd, burgersZero]
+
+/-- Node conservation in the simplest case: a unit dislocation and
+its opposite cancel, so the sum at the node is zero. -/
+theorem burgers_opposite_cancel :
+    burgersAdd burgersUnitX burgersNegUnitX = burgersZero := rfl
+
+/-- Two unit dislocations in the same direction give the double
+vector, whose squared length is four times the unit one. -/
+theorem burgers_unit_add_unit :
+    burgersAdd burgersUnitX burgersUnitX = burgersDoubleX := rfl
+
+theorem burgersMagSq_nonneg (b : BurgersVector) : 0 ≤ burgersMagSq b := by
+  unfold burgersMagSq
+  have h1 := Int.sq_nonneg b.x
+  have h2 := Int.sq_nonneg b.y
+  have h3 := Int.sq_nonneg b.z
+  omega
+
+/-! ## Problem 9: Lever rule phase shares
+
+Rule: in a two phase field with phase compositions `a` (alpha) and
+`b` (beta), with `a ≤ b`, an alloy of overall composition `c`
+between them splits so the alpha share is `(b - c) / (b - a)` and
+the beta share is `(c - a) / (b - a)`. The shares sum to the whole.
+Compositions are in weight percent. The numerators are recorded
+here, and their sum is the tie line length `b - a`.
+-/
+
+/-- Alpha share numerator: distance from the overall composition
+to the beta end of the tie line. -/
+def leverAlphaNum (beta overall : Nat) : Nat := beta - overall
+
+/-- Beta share numerator: distance from the alpha end to the
+overall composition. -/
+def leverBetaNum (alpha overall : Nat) : Nat := overall - alpha
+
+/-- The two numerators add back to the full tie line length. -/
+theorem lever_shares_sum {alpha overall beta : Nat}
+    (h1 : alpha ≤ overall) (h2 : overall ≤ beta) :
+    leverAlphaNum beta overall + leverBetaNum alpha overall = beta - alpha := by
+  unfold leverAlphaNum leverBetaNum
+  omega
+
+/-- At the alpha end the alloy is all alpha: the beta share is 0. -/
+theorem lever_at_alpha (alpha _beta : Nat) :
+    leverBetaNum alpha alpha = 0 := by
+  unfold leverBetaNum
+  omega
+
+/-- At the beta end the alloy is all beta: the alpha share is 0. -/
+theorem lever_at_beta (_alpha beta : Nat) :
+    leverAlphaNum beta beta = 0 := by
+  unfold leverAlphaNum
+  omega
+
+/-- Worked example: alpha at 10, beta at 90, overall at 50.
+Both numerators are 40, so the split is half and half. -/
+theorem lever_midpoint_example :
+    leverAlphaNum 90 50 = 40 ∧ leverBetaNum 10 50 = 40 := ⟨rfl, rfl⟩
+
+/-- Worked example in thousandths at the midpoint: each phase
+holds 500 thousandths of the alloy. -/
+def leverSharePerMille (num denom : Nat) : Nat := num * 1000 / denom
+
+theorem lever_midpoint_perMille :
+    leverSharePerMille (leverAlphaNum 90 50) (90 - 10) = 500 ∧
+    leverSharePerMille (leverBetaNum 10 50) (90 - 10) = 500 := ⟨rfl, rfl⟩
+
+/-- Moving the overall composition toward beta never raises the
+alpha numerator. -/
+theorem leverAlphaNum_mono {beta c1 c2 : Nat} (h : c1 ≤ c2) :
+    leverAlphaNum beta c2 ≤ leverAlphaNum beta c1 := by
+  unfold leverAlphaNum
+  omega
+
+/-! ## Problem 10: Eutectic point behaviour
+
+Rule: at the eutectic point a liquid of one fixed composition
+turns, at one fixed temperature, directly into two solids at once:
+`L -> alpha + beta`. The lead tin eutectic is the textbook case:
+183 degrees C and 62 percent tin, below the melting points of both
+pure metals (lead 327, tin 232). At fixed pressure the point is
+invariant: Gibbs rule `F = C - P + 1` with 2 components and
+3 phases (liquid, alpha, beta) gives 0 degrees of freedom.
+-/
+
+/-- Eutectic temperature of lead tin, in degrees C. -/
+def eutecticTempC : Nat := 183
+
+/-- Eutectic composition of lead tin, in percent tin. -/
+def eutecticCompPct : Nat := 62
+
+/-- Melting point of pure tin, in degrees C. -/
+def tinMeltC : Nat := 232
+
+/-- Melting point of pure lead, in degrees C. -/
+def leadMeltC : Nat := 327
+
+/-- Number of solid products of the eutectic reaction. -/
+def eutecticSolidProducts : Nat := 2
+
+/-- Gibbs degrees of freedom at fixed pressure: `C - P + 1`,
+recorded with natural subtraction guarded by the phase count. -/
+def gibbsFreedom (components phases : Nat) : Nat :=
+  components + 1 - phases
+
+theorem eutectic_below_tin : eutecticTempC < tinMeltC := by decide
+
+theorem eutectic_below_lead : eutecticTempC < leadMeltC := by decide
+
+theorem melt_order : eutecticTempC < tinMeltC ∧ tinMeltC < leadMeltC := by
+  decide
+
+/-- The eutectic composition lies strictly inside the range:
+it is neither pure lead (0 percent tin) nor pure tin (100). -/
+theorem eutecticComp_inside : 0 < eutecticCompPct ∧ eutecticCompPct < 100 := by
+  decide
+
+/-- Invariance: 2 components and 3 phases leave no freedom,
+so temperature and composition are both fixed at the point. -/
+theorem eutectic_invariant : gibbsFreedom 2 3 = 0 := rfl
+
+/-- One liquid becomes two solids: the solid product count of the
+reaction exceeds the single liquid reactant count. -/
+theorem eutectic_two_solids : eutecticSolidProducts = 2 ∧ 1 < eutecticSolidProducts := by
+  decide
+
+/-- Above the eutectic temperature the eutectic alloy is liquid;
+at or below it the alloy is the two solid mixture. The count of
+phases present therefore steps from 1 to 3 at the point when the
+liquid is counted with the two solids in equilibrium there. -/
+def phasesAtEutectic (tempC : Nat) : Nat :=
+  if tempC ≤ eutecticTempC then 3 else 1
+
+theorem phases_above_eutectic : phasesAtEutectic (eutecticTempC + 1) = 1 := by
+  unfold phasesAtEutectic eutecticTempC
+  decide
+
+theorem phases_at_eutectic : phasesAtEutectic eutecticTempC = 3 := by
+  unfold phasesAtEutectic
+  simp
+
+/-! ## Problem 11: Diffusion flux from a gradient, Fick law
+
+Rule: Fick first law, `J = -D * grad C`. The flux runs down the
+concentration gradient: a positive gradient gives a negative
+(downhill) flux, no gradient gives no flux, and doubling the
+gradient doubles the flux. The diffusion coefficient `D` is
+positive. Flux and gradient are signed whole numbers in recorded
+units, with `D` a whole number in the same recorded units.
+-/
+
+/-- Fick flux for diffusion coefficient `d` and gradient `grad`. -/
+def fickFlux (d grad : Int) : Int := -(d * grad)
+
+theorem fick_zero_gradient (d : Int) : fickFlux d 0 = 0 := by
+  simp [fickFlux]
+
+/-- Worked example: `D = 5` and gradient 3 give flux -15,
+downhill, opposite in sign to the gradient. -/
+theorem fick_example : fickFlux 5 3 = -15 := rfl
+
+/-- A positive gradient with a positive coefficient always gives
+a negative flux: diffusion runs downhill. -/
+theorem fick_neg_of_pos {d grad : Int} (hd : 0 < d) (hg : 0 < grad) :
+    fickFlux d grad < 0 := by
+  unfold fickFlux
+  have h : 0 < d * grad := Int.mul_pos hd hg
+  omega
+
+/-- A negative gradient gives a positive flux, again downhill. -/
+theorem fick_pos_of_neg {d grad : Int} (hd : 0 < d) (hg : grad < 0) :
+    0 < fickFlux d grad := by
+  unfold fickFlux
+  have h : d * grad < 0 := Int.mul_neg_of_pos_of_neg hd hg
+  omega
+
+/-- Doubling the gradient, written as `grad + grad`, doubles the flux. -/
+theorem fick_double_gradient (d grad : Int) :
+    fickFlux d (grad + grad) = fickFlux d grad + fickFlux d grad := by
+  unfold fickFlux
+  rw [Int.mul_add]
+  omega
+
+/-- Reversing the gradient reverses the flux. -/
+theorem fick_neg_gradient (d grad : Int) :
+    fickFlux d (-grad) = -fickFlux d grad := by
+  unfold fickFlux
+  simp [Int.mul_neg]
+
 end MaterialsScience.Core
