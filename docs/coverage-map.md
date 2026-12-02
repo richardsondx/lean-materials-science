@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-materials-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 9. Other Lean work covers 5. Neither covers (the gap) 36. Total 50.
+Counts: Science in Lean covers 13. Other Lean work covers 5. Neither covers (the gap) 32. Total 50.
 
 ## Bonding and crystals (8)
 
@@ -25,10 +25,10 @@ Counts: Science in Lean covers 9. Other Lean work covers 5. Neither covers (the 
 | 9 | Lever rule phase shares | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, leverAlphaNum, leverBetaNum, lever_shares_sum, lever_at_alpha, lever_at_beta, lever_midpoint_perMille (500 each) |
 | 10 | Eutectic point behaviour | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, eutecticTempC (183), eutecticCompPct (62), gibbsFreedom, eutectic_invariant (0), melt_order, phases_at_eutectic |
 | 11 | Diffusion flux from a gradient, Fick law | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave2, fickFlux, fick_example (-15), fick_neg_of_pos, fick_pos_of_neg, fick_double_gradient, fick_neg_gradient |
-| 12 | Nucleation barrier form | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 13 | Grain growth with time | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 14 | Heat treatment hardening path | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 15 | Phase fraction from cooling | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 12 | Nucleation barrier form | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave3, criticalRadius (2), barrierHeight (16), nucleationEnergy, nucleationEnergy_at_critical, nucleationEnergy_le_barrier, nucleationEnergy_symmetric |
+| 13 | Grain growth with time | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave3, grainSizeSq, grainSizeSq_zero, grainSizeSq_example, grainSizeSq_ge_start, grainSizeSq_mono, grainSizeSq_step |
+| 14 | Heat treatment hardening path | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave3, HeatTreatment, hardnessHV, annealed_hardness (150), quenched_hardness (650), tempered_hardness (450), hardness_order, hardness_at_most_quenched, quench_gain, temper_drop |
+| 15 | Phase fraction from cooling | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave3, transformedPerMille, transformed_zero, transformed_examples, transformed_full, transformed_at_most_whole, transformed_mono, transformed_add_remainder |
 
 ## Mechanical behaviour (7)
 

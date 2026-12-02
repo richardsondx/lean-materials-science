@@ -5,7 +5,10 @@ import Init
 
 Textbook results for the first gap problems in the coverage map:
 unit cell atom counts, packing fractions, Miller index plane families,
-and the sign of grain boundary energy.
+the sign of grain boundary energy, dislocation Burgers vectors,
+the lever rule, the eutectic point, Fick diffusion, the nucleation
+barrier, grain growth, heat treatment hardening, and phase fractions
+from cooling.
 This file uses Lean core only. Every proof in this file is complete.
 -/
 
@@ -478,5 +481,199 @@ theorem fick_neg_gradient (d grad : Int) :
     fickFlux d (-grad) = -fickFlux d grad := by
   unfold fickFlux
   simp [Int.mul_neg]
+
+/-! ## Problem 12: Nucleation barrier form
+
+Rule: forming a solid nucleus of radius `r` from a liquid costs
+surface energy, which grows like `r^2`, and gains volume energy,
+which grows like `r^3`. The net free energy therefore rises to a
+peak, the nucleation barrier, at a critical radius `r*`, and falls
+past it: nuclei smaller than `r*` shrink back, nuclei larger than
+`r*` grow. In recorded units the critical radius here is 2 and the
+barrier height is 16, and the net energy takes the barrier form
+`16 - (r - 2)^2` around the peak, symmetric on both sides.
+-/
+
+/-- Critical nucleus radius, in recorded units. -/
+def criticalRadius : Int := 2
+
+/-- Barrier height: the peak net free energy, in recorded units. -/
+def barrierHeight : Int := 16
+
+/-- Net free energy of a nucleus of radius `r`, in recorded units:
+the barrier form `barrier - (r - critical)^2`. -/
+def nucleationEnergy (r : Int) : Int :=
+  barrierHeight - (r - criticalRadius) ^ 2
+
+/-- At the critical radius the energy is exactly the barrier. -/
+theorem nucleationEnergy_at_critical :
+    nucleationEnergy criticalRadius = barrierHeight := rfl
+
+/-- Worked values on the way up: the energy rises toward the peak. -/
+theorem nucleationEnergy_zero : nucleationEnergy 0 = 12 := rfl
+
+theorem nucleationEnergy_one : nucleationEnergy 1 = 15 := rfl
+
+theorem nucleationEnergy_three : nucleationEnergy 3 = 15 := rfl
+
+/-- The barrier is a true peak: no radius has energy above it. -/
+theorem nucleationEnergy_le_barrier (r : Int) :
+    nucleationEnergy r ≤ barrierHeight := by
+  unfold nucleationEnergy
+  have h := Int.sq_nonneg (r - criticalRadius)
+  omega
+
+/-- The form is symmetric about the critical radius: equal steps
+below and above the peak cost the same energy. -/
+theorem nucleationEnergy_symmetric (d : Int) :
+    nucleationEnergy (criticalRadius + d) =
+      nucleationEnergy (criticalRadius - d) := by
+  unfold nucleationEnergy criticalRadius barrierHeight
+  grind
+
+/-- Below the peak the energy is still positive in the worked
+range, so a subcritical nucleus costs energy to hold. -/
+theorem nucleationEnergy_one_pos : 0 < nucleationEnergy 1 := by decide
+
+/-! ## Problem 13: Grain growth with time
+
+Rule: normal grain growth is parabolic: the square of the mean
+grain size grows linearly with time, `D^2 = D0^2 + K * t`, where
+`D0` is the starting size and `K` is a positive rate constant.
+So the squared size never falls, it is unchanged at time zero,
+and equal extra time always adds the same extra squared size.
+Sizes are in micrometres, times in recorded steps.
+-/
+
+/-- Squared grain size after time `t`: `D0^2 + K * t`. -/
+def grainSizeSq (d0 k t : Nat) : Nat := d0 * d0 + k * t
+
+/-- At time zero the squared size is the starting square. -/
+theorem grainSizeSq_zero (d0 k : Nat) :
+    grainSizeSq d0 k 0 = d0 * d0 := by
+  unfold grainSizeSq
+  simp
+
+/-- Worked example: starting size 10 and rate 5 give squared
+size 100 at time 0, 125 at time 5, and 150 at time 10. -/
+theorem grainSizeSq_example :
+    grainSizeSq 10 5 0 = 100 ∧ grainSizeSq 10 5 5 = 125 ∧
+    grainSizeSq 10 5 10 = 150 := ⟨rfl, rfl, rfl⟩
+
+/-- Growth never shrinks the squared size: it is at least the
+starting square at every time. -/
+theorem grainSizeSq_ge_start (d0 k t : Nat) :
+    d0 * d0 ≤ grainSizeSq d0 k t :=
+  Nat.le_add_right _ _
+
+/-- Later time never means a smaller squared size. -/
+theorem grainSizeSq_mono {d0 k t1 t2 : Nat} (h : t1 ≤ t2) :
+    grainSizeSq d0 k t1 ≤ grainSizeSq d0 k t2 :=
+  Nat.add_le_add_left (Nat.mul_le_mul_left k h) _
+
+/-- Equal extra time adds equal extra squared size: the gain
+over a step of length `s` is always `K * s`. -/
+theorem grainSizeSq_step (d0 k t s : Nat) :
+    grainSizeSq d0 k (t + s) = grainSizeSq d0 k t + k * s := by
+  unfold grainSizeSq
+  rw [Nat.mul_add]
+  omega
+
+/-! ## Problem 14: Heat treatment hardening path
+
+Rule: the standard hardening path for a steel is anneal, quench,
+then temper. Annealing leaves the steel soft. Quenching from the
+austenite field traps martensite and gives the peak hardness.
+Tempering then trades some of that hardness back for toughness:
+the tempered hardness sits strictly between the annealed and the
+quenched values. Hardness is in Vickers points, recorded values
+150 annealed, 650 quenched, and 450 tempered.
+-/
+
+inductive HeatTreatment where
+  | annealed | quenched | tempered
+  deriving DecidableEq, Repr
+
+/-- Hardness in Vickers points for each step of the path. -/
+def hardnessHV : HeatTreatment -> Nat
+  | .annealed => 150
+  | .quenched => 650
+  | .tempered => 450
+
+theorem annealed_hardness : hardnessHV .annealed = 150 := rfl
+
+theorem quenched_hardness : hardnessHV .quenched = 650 := rfl
+
+theorem tempered_hardness : hardnessHV .tempered = 450 := rfl
+
+/-- The path order: quenching hardens past tempering, and
+tempering stays harder than the annealed start. -/
+theorem hardness_order :
+    hardnessHV .annealed < hardnessHV .tempered ∧
+    hardnessHV .tempered < hardnessHV .quenched := by
+  decide
+
+/-- Quenching is the peak: no step of the path is harder. -/
+theorem hardness_at_most_quenched (s : HeatTreatment) :
+    hardnessHV s ≤ hardnessHV .quenched := by
+  cases s <;> decide
+
+/-- The quench gain over the annealed state is 500 points. -/
+theorem quench_gain :
+    hardnessHV .quenched - hardnessHV .annealed = 500 := rfl
+
+/-- Tempering gives back 200 of those points, not all of them. -/
+theorem temper_drop :
+    hardnessHV .quenched - hardnessHV .tempered = 200 ∧
+    hardnessHV .tempered - hardnessHV .annealed = 300 := ⟨rfl, rfl⟩
+
+/-! ## Problem 15: Phase fraction from cooling
+
+Rule: as an alloy cools through a transformation range the new
+phase fraction rises from nothing to the whole. In this recorded
+step model each cooling step transforms 200 thousandths of the
+material, capped at the whole 1000 thousandths, so the fraction
+is full after five steps. The fraction never falls as cooling
+proceeds and never exceeds the whole.
+-/
+
+/-- Transformed fraction in thousandths after `steps` cooling
+steps: 200 per step, capped at 1000. -/
+def transformedPerMille (steps : Nat) : Nat :=
+  min 1000 (200 * steps)
+
+/-- Before cooling starts nothing has transformed. -/
+theorem transformed_zero : transformedPerMille 0 = 0 := rfl
+
+/-- Worked values: 200 after one step, 600 after three steps. -/
+theorem transformed_examples :
+    transformedPerMille 1 = 200 ∧ transformedPerMille 3 = 600 := ⟨rfl, rfl⟩
+
+/-- After five steps the transformation is complete, and it
+stays complete for every later step. -/
+theorem transformed_full (steps : Nat) (h : 5 ≤ steps) :
+    transformedPerMille steps = 1000 := by
+  unfold transformedPerMille
+  have h2 : 1000 ≤ 200 * steps := by
+    calc 1000 = 200 * 5 := rfl
+    _ ≤ 200 * steps := Nat.mul_le_mul_left 200 h
+  exact Nat.min_eq_left h2
+
+/-- The fraction never exceeds the whole material. -/
+theorem transformed_at_most_whole (steps : Nat) :
+    transformedPerMille steps ≤ 1000 :=
+  Nat.min_le_left _ _
+
+/-- More cooling never lowers the transformed fraction. -/
+theorem transformed_mono {a b : Nat} (h : a ≤ b) :
+    transformedPerMille a ≤ transformedPerMille b := by
+  unfold transformedPerMille
+  omega
+
+/-- The untransformed remainder falls to zero at five steps:
+fraction and remainder always add back to the whole. -/
+theorem transformed_add_remainder (steps : Nat) :
+    transformedPerMille steps + (1000 - transformedPerMille steps) = 1000 :=
+  Nat.add_sub_cancel' (transformed_at_most_whole steps)
 
 end MaterialsScience.Core
