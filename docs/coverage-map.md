@@ -1,0 +1,95 @@
+# Coverage map data: Materials science
+
+Date: 2 Dec 2026.
+Repo: richardsondx/lean-materials-science.
+Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
+Counts: Science in Lean covers 1. Other Lean work covers 5. Neither covers (the gap) 44. Total 50.
+
+## Bonding and crystals (8)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 1 | Vacancy defect test | Science in Lean covers | richardsondx/lean-materials-science, Floor.lean landed file, DefectType.isVacancy, vacancy proved true, dislocation proved false |
+| 2 | Crystal lattice types | Other Lean work covers | Physlib, CondensedMatter.Crystal module, module list checked at physlib.io on 2 Dec 2026 |
+| 3 | Bonds in a crystal lattice | Other Lean work covers | Physlib, CondensedMatter.Crystal.Bonds module, module list checked at physlib.io on 2 Dec 2026 |
+| 4 | Unit cell atom count | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 5 | Packing fraction of a lattice | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 6 | Miller index plane families | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 7 | Grain boundary energy sign | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 8 | Dislocation Burgers vector | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Phase diagrams and phase changes (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 9 | Lever rule phase shares | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 10 | Eutectic point behaviour | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 11 | Diffusion flux from a gradient, Fick law | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 12 | Nucleation barrier form | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 13 | Grain growth with time | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 14 | Heat treatment hardening path | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 15 | Phase fraction from cooling | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Mechanical behaviour (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 16 | Stress and strain, elastic slope | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 17 | Yield point offset rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 18 | Fracture toughness threshold | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 19 | Fatigue life in cycles | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 20 | Creep rate with temperature | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 21 | Hardness scale conversion limits | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 22 | Composite rule of mixtures | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Electronic and thermal properties (8)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 23 | Tight-binding chain model | Other Lean work covers | Physlib, CondensedMatter.TightBindingChain module, module list checked at physlib.io on 2 Dec 2026 |
+| 24 | Band theory basics | Other Lean work covers | Physlib, CondensedMatter.BandTheory module, module list checked at physlib.io on 2 Dec 2026 |
+| 25 | Thermoelectric response | Other Lean work covers | Physlib, CondensedMatter.Thermoelectric module, module list checked at physlib.io on 2 Dec 2026 |
+| 26 | Semiconductor carrier count | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 27 | Hall effect sign | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 28 | Thermal conductivity from carriers | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 29 | Superconductor zero resistance state | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 30 | Magnetoresistance change | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Magnetic materials and polymers (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 31 | Hysteresis loop area meaning | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 32 | Curie temperature order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 33 | Domain wall motion | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 34 | Polymer chain length averages | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 35 | Glass transition step | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 36 | Rubber elasticity from entropy | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 37 | Crosslink density and stiffness | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Metals, ceramics and composites (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 38 | Alloy strengthening routes | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 39 | Corrosion cell potential | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 40 | Ceramic brittleness origin | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 41 | Glass fracture mirror pattern | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 42 | Fibre composite load share | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 43 | Interface bond strength test | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 44 | Coating wear rate | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Surfaces, nanomaterials and selection (6)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 45 | Thin film growth modes | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 46 | Nanoparticle surface share | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 47 | Catalyst surface site count | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 48 | Material selection index, Ashby rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 49 | Life cycle carbon per part | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 50 | Recycling loss per loop | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Counting rule
+
+Rule: ours means a landed Science in Lean library states the bench task or a recorded schema form of that bench task's class. Other Lean means a named Lean project outside Science in Lean holds a library start for that bench domain. Neither means the rest. Each problem sits in exactly one set. Source: the bench is defined by Science in Lean for this field, from COVERAGE-MATERIALS-SCIENCE.md and standard textbook structure, 2 Dec 2026. There is no OpenRSI bench for this field, and no external bench is implied.

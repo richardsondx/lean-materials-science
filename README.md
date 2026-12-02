@@ -16,6 +16,19 @@ Materials science in Lean: checked definitions for lattices, defects, stress, an
 | **ADJACENT** · [Physics in Lean](https://github.com/richardsondx/physics-in-lean) → · [Physlib](https://github.com/leanprover-community/physlib) → · [CSLib](https://github.com/leanprover/cslib) → · [lean-chemistry](https://github.com/richardsondx/lean-chemistry) → |
 | Physics in Lean, Physlib, and CSLib cover physics and computer science. Chemistry owns bonding and reactions, materials science owns material failure. This library is separate from all of them. It builds the checked layer for lattices, defects, stress, and failure. |
 
+## Coverage
+
+Materials science in Lean libraries: 1. This repo is the first library for this field in this program.
+
+The chart sorts the 50 bench problems for materials science, in 7 subfields. Each problem sits in exactly one set.
+
+- Materials science in Lean covers: 1 problem.
+- Other Lean work covers: 5 problems.
+- Neither covers (the gap): 44 problems.
+
+![Coverage chart: Materials science in Lean, other Lean work, and the gap](docs/coverage-chart.png)
+
+Rule: ours means a landed library in this repo states the bench task or a recorded form of that task's class. The bench is ours: no external bench exists for this field. Full list: docs/coverage-map.md.
 ## Part of Science in Lean
 
 This project is part of [Science in Lean](https://github.com/richardsondx/science-in-lean). Science in Lean builds the Lean libraries that the sciences need. Lean checks every definition in the program.
