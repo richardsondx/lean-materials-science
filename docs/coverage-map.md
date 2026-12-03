@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-materials-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 17. Other Lean work covers 5. Neither covers (the gap) 28. Total 50.
+Counts: Science in Lean covers 21. Other Lean work covers 5. Neither covers (the gap) 24. Total 50.
 
 ## Bonding and crystals (8)
 
@@ -38,9 +38,9 @@ Counts: Science in Lean covers 17. Other Lean work covers 5. Neither covers (the
 | 17 | Yield point offset rule | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave4, offsetStrainPerMille (2), offsetStressMPa, plasticStrainPerMille, offsetStrain_value, offsetStress_at_offset, offsetStress_example, plastic_at_offset, offsetStress_mono, offsetStress_zero_below |
 | 18 | Fracture toughness threshold | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave4, fractureToughnessThreshold (50), stressIntensity, reachesFractureThreshold, fractureToughness_value, stressIntensity_below, stressIntensity_at_threshold, stressIntensity_above, stressIntensity_zero_crack, stressIntensity_mono_stress, stressIntensity_mono_crack |
 | 19 | Fatigue life in cycles | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave4, FatigueLoad, fatigueLifeCycles, minerDamagePerMille, low_fatigue_life (1000000), medium_fatigue_life (100000), high_fatigue_life (10000), fatigueLife_order, fatigueLife_pos, fatigueLife_at_most_low, minerDamage_examples |
-| 20 | Creep rate with temperature | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 21 | Hardness scale conversion limits | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 22 | Composite rule of mixtures | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 20 | Creep rate with temperature | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, creepRateMicro, creepRate_zero_temp, creepRate_zero_stress, creepRate_examples (100, 400, 900), creepRate_mono_temp, creepRate_mono_stress, creepRate_pos, creepRate_accelerates |
+| 21 | Hardness scale conversion limits | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, hardnessConversionLimitHV (650), hardnessConvertible, brinellFromVickers, hardness_limit_boundary, brinellFromVickers_examples (190, 380), brinellFromVickers_mono |
+| 22 | Composite rule of mixtures | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, compositeModulusTimesThousand, compositeModulusGPa, composite_no_fibre, composite_all_fibre, composite_half_example (105), composite_shares_sum, composite_bounds, composite_mono_fibre |
 
 ## Electronic and thermal properties (8)
 
@@ -49,7 +49,7 @@ Counts: Science in Lean covers 17. Other Lean work covers 5. Neither covers (the
 | 23 | Tight-binding chain model | Other Lean work covers | Physlib, CondensedMatter.TightBindingChain module, module list checked at physlib.io on 2 Dec 2026 |
 | 24 | Band theory basics | Other Lean work covers | Physlib, CondensedMatter.BandTheory module, module list checked at physlib.io on 2 Dec 2026 |
 | 25 | Thermoelectric response | Other Lean work covers | Physlib, CondensedMatter.Thermoelectric module, module list checked at physlib.io on 2 Dec 2026 |
-| 26 | Semiconductor carrier count | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 26 | Semiconductor carrier count | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, intrinsicCarriers, totalCarriers, intrinsicCarriers_zero (1), intrinsicCarriers_examples (2, 8, 32), intrinsicCarriers_step, intrinsicCarriers_mono, totalCarriers_mono_dopant, totalCarriers_mono_temp |
 | 27 | Hall effect sign | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 28 | Thermal conductivity from carriers | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 29 | Superconductor zero resistance state | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
