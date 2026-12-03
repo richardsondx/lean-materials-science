@@ -22,9 +22,9 @@ Materials science in Lean libraries: 1. This repo is the first library for this 
 
 The chart sorts the 50 bench problems for materials science, in 7 subfields. Each problem sits in exactly one set.
 
-- Materials science in Lean covers: 37 problems.
+- Materials science in Lean covers: 41 problems.
 - Other Lean work covers: 5 problems.
-- Neither covers (the gap): 8 problems.
+- Neither covers (the gap): 4 problems.
 
 Who the other work is: Physlib, CondensedMatter modules, for all 5 problems.
 
