@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-materials-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 41. Other Lean work covers 5. Neither covers (the gap) 4. Total 50.
+Counts: Science in Lean covers 45. Other Lean work covers 5. Neither covers (the gap) 0. Total 50.
 
 ## Bonding and crystals (8)
 
@@ -85,10 +85,10 @@ Counts: Science in Lean covers 41. Other Lean work covers 5. Neither covers (the
 |---|---|---|---|
 | 45 | Thin film growth modes | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-03, GrowthMode, wettingBalance, thinFilmGrowthMode, thinFilm_layer_example, thinFilm_island_example, thinFilm_mixed_example, thinFilm_modes_distinct, thinFilm_boundary_layer, wettingBalance_mono_substrate |
 | 46 | Nanoparticle surface share | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-03, particleTotalAtoms, particleBulkAtoms, particleSurfaceAtoms, particleSurfaceSharePerMille, particleSurface_examples (26, 98, 488), particleSurfaceShare_examples (962, 784, 488), particleSurfaceShare_order, particleSurface_le_total, particle_one_all_surface |
-| 47 | Catalyst surface site count | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 48 | Material selection index, Ashby rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 49 | Life cycle carbon per part | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 50 | Recycling loss per loop | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 47 | Catalyst surface site count | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-03-wave3, catalystSurfaceSites, catalystTotalSites, catalystSitesForParticle, catalystSurfaceSites_examples (500, 100), catalystSurfaceSites_mono_area, catalystSurfaceSites_mono_density, catalystSurfaceSites_pos, catalystSitesForParticle_examples (52, 488), catalystTotalSites_examples (5000) |
+| 48 | Material selection index, Ashby rule | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-03-wave3, SelectionMaterial, selectionModulusGPa, selectionDensityUnits, specificStiffnessTimesHundred, ashbyIndexTimesThousand, specificStiffness_examples (256, 259, 937), specificStiffness_order, specificStiffness_at_most_composite, ashbyIndexTimesThousand_mono_modulus |
+| 49 | Life cycle carbon per part | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-03-wave3, lifeCycleCarbonGrams, batchCarbonGrams, carbonSavingGrams, lifeCycleCarbon_example (950), lifeCycleCarbon_ge_production, lifeCycleCarbon_mono_production, lifeCycleCarbon_mono_use, batchCarbon_examples (9500), carbonSaving_examples (250) |
+| 50 | Recycling loss per loop | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-03-wave3, recyclingLossGrams, recycledMassGrams, recyclingLoss_examples (50, 150, 500), recycledMass_examples (950, 850), recycledMass_add_loss, recyclingLoss_mono_loops, recycledMass_mono_loops, recycledMass_le_start, recyclingLoss_pos |
 
 ## Counting rule
 

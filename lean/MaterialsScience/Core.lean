@@ -18,8 +18,11 @@ Curie temperature order, domain wall motion, polymer chain
 length averages, the glass transition step, rubber elasticity
 from entropy, crosslink density and stiffness, alloy
 strengthening routes, the corrosion cell potential, the ceramic
-brittleness origin, the glass fracture mirror pattern, and the
-fibre composite load share.
+brittleness origin, the glass fracture mirror pattern, the
+fibre composite load share, interface bond strength, coating
+wear, thin film growth modes, nanoparticle surface share,
+catalyst surface site counts, the Ashby material selection
+index, life cycle carbon per part, and recycling loss per loop.
 This file uses Lean core only. Every proof in this file is complete.
 -/
 
@@ -2862,5 +2865,352 @@ theorem particle_one_all_surface :
     particleSurfaceAtoms 1 = 1 ∧
     particleSurfaceSharePerMille 1 = 1000 := ⟨rfl, rfl⟩
 
+
+/-! ## Problem 47: Catalyst surface site count
+
+Rule: a catalyst works at active sites on its surface. The
+site count is the surface area times the site density, the
+number of active sites per unit of surface area. No surface
+means no sites, and a larger surface or a denser surface
+never means fewer sites. A nanoparticle carries its sites
+on its surface atoms, so its site count is the surface atom
+count times the sites held by each surface atom.
+Areas are in recorded units and densities in sites per unit.
+-/
+
+/-- Active site count: surface area times site density. -/
+def catalystSurfaceSites (surfaceArea siteDensity : Nat) : Nat :=
+  surfaceArea * siteDensity
+
+/-- Total site count for a batch of particles: the number of
+particles times the sites on each particle. -/
+def catalystTotalSites (particles sitesPerParticle : Nat) : Nat :=
+  particles * sitesPerParticle
+
+/-- Sites on one cube particle `n` atoms across: its surface
+atom count times the sites held by each surface atom. -/
+def catalystSitesForParticle (n sitesPerSurfaceAtom : Nat) : Nat :=
+  particleSurfaceAtoms n * sitesPerSurfaceAtom
+
+/-- No surface, no sites, whatever the site density. -/
+theorem catalystSurfaceSites_zero_area (siteDensity : Nat) :
+    catalystSurfaceSites 0 siteDensity = 0 := by
+  unfold catalystSurfaceSites
+  simp
+
+/-- No site density, no sites, whatever the surface area. -/
+theorem catalystSurfaceSites_zero_density (surfaceArea : Nat) :
+    catalystSurfaceSites surfaceArea 0 = 0 := by
+  unfold catalystSurfaceSites
+  simp
+
+/-- Worked values: area 100 at density 5 holds 500 sites,
+and area 20 at the same density holds 100 sites. -/
+theorem catalystSurfaceSites_examples :
+    catalystSurfaceSites 100 5 = 500 ∧
+    catalystSurfaceSites 20 5 = 100 := ⟨rfl, rfl⟩
+
+/-- A larger surface never means fewer sites at the same
+density. -/
+theorem catalystSurfaceSites_mono_area {d a1 a2 : Nat}
+    (h : a1 ≤ a2) :
+    catalystSurfaceSites a1 d ≤ catalystSurfaceSites a2 d :=
+  Nat.mul_le_mul_right d h
+
+/-- A denser surface never means fewer sites on the same
+area. -/
+theorem catalystSurfaceSites_mono_density {a d1 d2 : Nat}
+    (h : d1 ≤ d2) :
+    catalystSurfaceSites a d1 ≤ catalystSurfaceSites a d2 :=
+  Nat.mul_le_mul_left a h
+
+/-- A positive surface with a positive density holds a
+positive number of sites. -/
+theorem catalystSurfaceSites_pos {surfaceArea siteDensity : Nat}
+    (ha : 0 < surfaceArea) (hd : 0 < siteDensity) :
+    0 < catalystSurfaceSites surfaceArea siteDensity :=
+  Nat.mul_pos ha hd
+
+/-- Worked particle values: a particle 3 atoms across has 26
+surface atoms, so at 2 sites per surface atom it holds 52
+sites, and a particle 10 atoms across at 1 site per surface
+atom holds its 488 surface atoms as 488 sites. -/
+theorem catalystSitesForParticle_examples :
+    catalystSitesForParticle 3 2 = 52 ∧
+    catalystSitesForParticle 10 1 = 488 := ⟨rfl, rfl⟩
+
+/-- Worked batch value: 10 particles at 500 sites each hold
+5000 sites in total, and no particles hold no sites. -/
+theorem catalystTotalSites_examples :
+    catalystTotalSites 10 500 = 5000 ∧
+    catalystTotalSites 0 500 = 0 := ⟨rfl, rfl⟩
+
+/-! ## Problem 48: Material selection index, Ashby rule
+
+Rule: the Ashby rule picks a material by an index that sets
+a wanted property against the cost of carrying it, here the
+stiffness against the density for a light stiff part. The
+index used is the specific stiffness, the modulus divided
+by the density: at the same stiffness a lighter material
+wins, and at the same density a stiffer material wins.
+Recorded values: steel has modulus 200 gigapascals at
+density 78 units, aluminium has modulus 70 at density 27,
+and a carbon composite has modulus 150 at density 16, where
+one density unit is 100 kilograms per cubic metre. The
+specific stiffness is recorded times 100 to stay whole.
+-/
+
+inductive SelectionMaterial where
+  | steel | aluminium | carbonComposite
+  deriving DecidableEq, Repr
+
+/-- Modulus in gigapascals for each candidate material. -/
+def selectionModulusGPa : SelectionMaterial -> Nat
+  | .steel => 200
+  | .aluminium => 70
+  | .carbonComposite => 150
+
+/-- Density in units of 100 kilograms per cubic metre. -/
+def selectionDensityUnits : SelectionMaterial -> Nat
+  | .steel => 78
+  | .aluminium => 27
+  | .carbonComposite => 16
+
+/-- Ashby index for a light stiff part, times 100: modulus
+times 100 divided by density, in recorded units. -/
+def specificStiffnessTimesHundred (m : SelectionMaterial) : Nat :=
+  selectionModulusGPa m * 100 / selectionDensityUnits m
+
+/-- The Ashby index as a plain ratio for given values:
+modulus times 1000 divided by density. -/
+def ashbyIndexTimesThousand (modulusGPa densityUnits : Nat) : Nat :=
+  modulusGPa * 1000 / densityUnits
+
+theorem selectionModulus_examples :
+    selectionModulusGPa .steel = 200 ∧
+    selectionModulusGPa .aluminium = 70 ∧
+    selectionModulusGPa .carbonComposite = 150 := ⟨rfl, rfl, rfl⟩
+
+theorem selectionDensity_examples :
+    selectionDensityUnits .steel = 78 ∧
+    selectionDensityUnits .aluminium = 27 ∧
+    selectionDensityUnits .carbonComposite = 16 := ⟨rfl, rfl, rfl⟩
+
+/-- Worked index values, times 100: steel 256, aluminium
+259, and carbon composite 937. -/
+theorem specificStiffness_examples :
+    specificStiffnessTimesHundred .steel = 256 ∧
+    specificStiffnessTimesHundred .aluminium = 259 ∧
+    specificStiffnessTimesHundred .carbonComposite = 937 :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- The selection order: the composite index is the highest,
+then aluminium, then steel, so a light stiff part is picked
+from the composite first by this rule. -/
+theorem specificStiffness_order :
+    specificStiffnessTimesHundred .steel <
+      specificStiffnessTimesHundred .aluminium ∧
+    specificStiffnessTimesHundred .aluminium <
+      specificStiffnessTimesHundred .carbonComposite := by
+  decide
+
+/-- No candidate beats the carbon composite on this index:
+every recorded value is at most the composite value. -/
+theorem specificStiffness_at_most_composite (m : SelectionMaterial) :
+    specificStiffnessTimesHundred m ≤
+      specificStiffnessTimesHundred .carbonComposite := by
+  cases m <;> decide
+
+/-- Worked plain ratio values: modulus 200 at density 100
+gives an index times 1000 of 2000, and modulus 150 at
+density 50 gives 3000, so the second material wins. -/
+theorem ashbyIndexTimesThousand_examples :
+    ashbyIndexTimesThousand 200 100 = 2000 ∧
+    ashbyIndexTimesThousand 150 50 = 3000 ∧
+    ashbyIndexTimesThousand 200 100 <
+      ashbyIndexTimesThousand 150 50 := ⟨rfl, rfl, by decide⟩
+
+/-- No stiffness, no index, at any density. -/
+theorem ashbyIndexTimesThousand_zero_modulus (densityUnits : Nat) :
+    ashbyIndexTimesThousand 0 densityUnits = 0 := by
+  unfold ashbyIndexTimesThousand
+  simp
+
+/-- At a fixed density a stiffer material never has a
+smaller Ashby index. -/
+theorem ashbyIndexTimesThousand_mono_modulus {d e1 e2 : Nat}
+    (h : e1 ≤ e2) :
+    ashbyIndexTimesThousand e1 d ≤ ashbyIndexTimesThousand e2 d :=
+  Nat.div_le_div_right (Nat.mul_le_mul_right 1000 h)
+
+/-! ## Problem 49: Life cycle carbon per part
+
+Rule: the carbon cost of one part over its whole life is
+the sum of the carbon from making it, moving it, using it,
+and ending its life: production plus transport plus use
+phase plus end of life. Every stage adds its own share, no
+stage can lower the total, and a batch of parts costs the
+per part total times the number of parts. Values are in
+grams of carbon dioxide equivalent per part.
+-/
+
+/-- Life cycle carbon per part in grams: the sum of the
+production, transport, use phase, and end of life stages. -/
+def lifeCycleCarbonGrams
+    (production transport usePhase endOfLife : Nat) : Nat :=
+  production + transport + usePhase + endOfLife
+
+/-- Carbon for a batch: the per part carbon times the
+number of parts in the batch. -/
+def batchCarbonGrams (perPart parts : Nat) : Nat :=
+  perPart * parts
+
+/-- Carbon saved per part against a baseline design, in
+grams: baseline minus the new per part total, recorded
+with natural subtraction. -/
+def carbonSavingGrams (baseline actual : Nat) : Nat :=
+  baseline - actual
+
+/-- A part with no carbon in any stage has no life cycle
+carbon at all. -/
+theorem lifeCycleCarbon_zero :
+    lifeCycleCarbonGrams 0 0 0 0 = 0 := rfl
+
+/-- Worked example: production 500, transport 100, use 300,
+and end of life 50 give 950 grams per part in total. -/
+theorem lifeCycleCarbon_example :
+    lifeCycleCarbonGrams 500 100 300 50 = 950 := rfl
+
+/-- Each stage is part of the total: the production share
+alone never exceeds the whole life cycle carbon. -/
+theorem lifeCycleCarbon_ge_production
+    (production transport usePhase endOfLife : Nat) :
+    production ≤
+      lifeCycleCarbonGrams production transport usePhase endOfLife := by
+  unfold lifeCycleCarbonGrams
+  omega
+
+/-- More production carbon never lowers the total, with
+the other stages held fixed. -/
+theorem lifeCycleCarbon_mono_production
+    {p1 p2 transport usePhase endOfLife : Nat} (h : p1 ≤ p2) :
+    lifeCycleCarbonGrams p1 transport usePhase endOfLife ≤
+      lifeCycleCarbonGrams p2 transport usePhase endOfLife := by
+  unfold lifeCycleCarbonGrams
+  omega
+
+/-- More use phase carbon never lowers the total either,
+with the other stages held fixed. -/
+theorem lifeCycleCarbon_mono_use
+    {production transport u1 u2 endOfLife : Nat} (h : u1 ≤ u2) :
+    lifeCycleCarbonGrams production transport u1 endOfLife ≤
+      lifeCycleCarbonGrams production transport u2 endOfLife := by
+  unfold lifeCycleCarbonGrams
+  omega
+
+/-- Worked batch values: 10 parts at 950 grams cost 9500
+grams in total, and an empty batch costs nothing. -/
+theorem batchCarbon_examples :
+    batchCarbonGrams 950 10 = 9500 ∧
+    batchCarbonGrams 950 0 = 0 := ⟨rfl, rfl⟩
+
+/-- A larger batch never costs less carbon at the same per
+part value. -/
+theorem batchCarbon_mono_parts {perPart n1 n2 : Nat}
+    (h : n1 ≤ n2) :
+    batchCarbonGrams perPart n1 ≤ batchCarbonGrams perPart n2 :=
+  Nat.mul_le_mul_left perPart h
+
+/-- Worked saving: a design at 950 grams against a baseline
+of 1200 grams saves 250 grams per part, and a design at the
+baseline saves nothing. -/
+theorem carbonSaving_examples :
+    carbonSavingGrams 1200 950 = 250 ∧
+    carbonSavingGrams 1200 1200 = 0 := ⟨rfl, rfl⟩
+
+/-! ## Problem 50: Recycling loss per loop
+
+Rule: each recycling loop loses some of the material: it
+is downcycled, contaminated, or lost in sorting and
+remelting. In this recorded model each loop loses a fixed
+amount, so after `n` loops the total loss is the loss per
+loop times `n`, and the mass left is the starting mass
+minus that total loss. No loops means no loss, more loops
+never means less loss, and the mass left never grows.
+Masses and losses are in grams.
+-/
+
+/-- Total loss after a number of loops: the loss per loop
+times the number of loops. -/
+def recyclingLossGrams (lossPerLoop loops : Nat) : Nat :=
+  lossPerLoop * loops
+
+/-- Mass left after a number of loops: the starting mass
+minus the total loss over those loops. -/
+def recycledMassGrams (startMass lossPerLoop loops : Nat) : Nat :=
+  startMass - lossPerLoop * loops
+
+/-- No loops, no loss, whatever the loss per loop. -/
+theorem recyclingLoss_zero_loops (lossPerLoop : Nat) :
+    recyclingLossGrams lossPerLoop 0 = 0 := by
+  unfold recyclingLossGrams
+  simp
+
+/-- Worked losses at 50 grams per loop: 50 grams after one
+loop, 150 after three loops, and 500 after ten loops. -/
+theorem recyclingLoss_examples :
+    recyclingLossGrams 50 1 = 50 ∧
+    recyclingLossGrams 50 3 = 150 ∧
+    recyclingLossGrams 50 10 = 500 := ⟨rfl, rfl, rfl⟩
+
+/-- After no loops the whole starting mass is still there. -/
+theorem recycledMass_zero_loops (startMass lossPerLoop : Nat) :
+    recycledMassGrams startMass lossPerLoop 0 = startMass := by
+  unfold recycledMassGrams
+  simp
+
+/-- Worked masses from 1000 grams at 50 grams lost per
+loop: 950 grams after one loop and 850 after three. -/
+theorem recycledMass_examples :
+    recycledMassGrams 1000 50 1 = 950 ∧
+    recycledMassGrams 1000 50 3 = 850 := ⟨rfl, rfl⟩
+
+/-- Mass left and total loss add back to the starting mass
+whenever the total loss fits inside the starting mass. -/
+theorem recycledMass_add_loss {startMass lossPerLoop loops : Nat}
+    (h : lossPerLoop * loops ≤ startMass) :
+    recycledMassGrams startMass lossPerLoop loops +
+      recyclingLossGrams lossPerLoop loops = startMass := by
+  unfold recycledMassGrams recyclingLossGrams
+  omega
+
+/-- More loops never means less total loss at the same loss
+per loop. -/
+theorem recyclingLoss_mono_loops {lossPerLoop l1 l2 : Nat}
+    (h : l1 ≤ l2) :
+    recyclingLossGrams lossPerLoop l1 ≤
+      recyclingLossGrams lossPerLoop l2 :=
+  Nat.mul_le_mul_left lossPerLoop h
+
+/-- More loops never leave more mass: the mass left after
+more loops is at most the mass left after fewer loops. -/
+theorem recycledMass_mono_loops {startMass lossPerLoop l1 l2 : Nat}
+    (h : l1 ≤ l2) :
+    recycledMassGrams startMass lossPerLoop l2 ≤
+      recycledMassGrams startMass lossPerLoop l1 :=
+  Nat.sub_le_sub_left (Nat.mul_le_mul_left lossPerLoop h) startMass
+
+/-- The mass left never exceeds the starting mass, at any
+loop count. -/
+theorem recycledMass_le_start (startMass lossPerLoop loops : Nat) :
+    recycledMassGrams startMass lossPerLoop loops ≤ startMass :=
+  Nat.sub_le _ _
+
+/-- A positive loss per loop over a positive number of loops
+loses a positive amount in total. -/
+theorem recyclingLoss_pos {lossPerLoop loops : Nat}
+    (hl : 0 < lossPerLoop) (hn : 0 < loops) :
+    0 < recyclingLossGrams lossPerLoop loops :=
+  Nat.mul_pos hl hn
 
 end MaterialsScience.Core
