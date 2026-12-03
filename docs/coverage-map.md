@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-materials-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 21. Other Lean work covers 5. Neither covers (the gap) 24. Total 50.
+Counts: Science in Lean covers 25. Other Lean work covers 5. Neither covers (the gap) 20. Total 50.
 
 ## Bonding and crystals (8)
 
@@ -50,10 +50,10 @@ Counts: Science in Lean covers 21. Other Lean work covers 5. Neither covers (the
 | 24 | Band theory basics | Other Lean work covers | Physlib, CondensedMatter.BandTheory module, module list checked at physlib.io on 2 Dec 2026 |
 | 25 | Thermoelectric response | Other Lean work covers | Physlib, CondensedMatter.Thermoelectric module, module list checked at physlib.io on 2 Dec 2026 |
 | 26 | Semiconductor carrier count | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave5, intrinsicCarriers, totalCarriers, intrinsicCarriers_zero (1), intrinsicCarriers_examples (2, 8, 32), intrinsicCarriers_step, intrinsicCarriers_mono, totalCarriers_mono_dopant, totalCarriers_mono_temp |
-| 27 | Hall effect sign | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 28 | Thermal conductivity from carriers | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 29 | Superconductor zero resistance state | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 30 | Magnetoresistance change | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 27 | Hall effect sign | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, HallCarrier, carrierChargeSign, hallVoltage, electron_charge_sign (-1), hole_charge_sign (1), hallVoltage_examples, hallVoltage_electron_neg, hallVoltage_hole_pos, hallVoltage_opposite |
+| 28 | Thermal conductivity from carriers | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, carrierThermalConductivity, carrierThermal_zero_carriers, carrierThermal_zero_step, carrierThermal_examples (10, 30, 15), carrierThermal_mono_carriers, carrierThermal_mono_step, carrierThermal_pos, carrierThermal_double_carriers |
+| 29 | Superconductor zero resistance state | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, superconductorResistance, isSuperconducting, superconductorVoltageDrop, superconductorResistance_examples, superconductorResistance_zero_below, superconductorResistance_normal_above, superconductorVoltageDrop_zero_below, superconductorResistance_le_normal |
+| 30 | Magnetoresistance change | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave6, magnetoresistanceChange, resistanceInField, magnetoresistanceChange_zero_field, magnetoresistance_examples (10, 40, 90), magnetoresistanceChange_mono_field, magnetoresistanceChange_mono_resistance, resistanceInField_ge_zeroField, magnetoresistanceChange_pos, magnetoresistanceChange_accelerates |
 
 ## Magnetic materials and polymers (7)
 
