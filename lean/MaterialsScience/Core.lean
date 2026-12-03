@@ -14,8 +14,10 @@ scale conversion limits, the composite rule of mixtures,
 semiconductor carrier counts, the Hall effect sign, thermal
 conductivity from carriers, the superconductor zero resistance
 state, the magnetoresistance change, the hysteresis loop area,
-Curie temperature order, domain wall motion, and polymer chain
-length averages.
+Curie temperature order, domain wall motion, polymer chain
+length averages, the glass transition step, rubber elasticity
+from entropy, crosslink density and stiffness, and alloy
+strengthening routes.
 This file uses Lean core only. Every proof in this file is complete.
 -/
 
@@ -1838,5 +1840,331 @@ thousandths, above 1, while the uniform sample gives exactly
 theorem polydispersity_examples :
     polydispersityPerMille 10 30 = 1250 ∧
     polydispersityPerMille 10 10 = 1000 := ⟨rfl, rfl⟩
+
+/-! ## Problem 35: Glass transition step
+
+Rule: an amorphous polymer is glassy and stiff below its glass
+transition temperature `Tg` and rubbery above it. At `Tg` the
+heat capacity steps up, because past the transition whole chain
+segments can move and take up heat, while below it only the
+atoms vibrate. There is no latent heat and no sharp melting:
+the step is in the heat capacity, not in the volume. In this
+recorded model `Tg` is 100 degrees C (the polystyrene value),
+the glassy heat capacity is 30 recorded units, and the rubbery
+heat capacity is 50 recorded units.
+-/
+
+/-- Glass transition temperature, in degrees C. -/
+def glassTransitionTempC : Nat := 100
+
+/-- The polymer is glassy exactly when its temperature is
+below the glass transition temperature. -/
+def isGlassy (tempC : Nat) : Prop :=
+  tempC < glassTransitionTempC
+
+/-- Heat capacity in recorded units: 30 below the transition
+and 50 at or above it, a step up at `Tg`. -/
+def heatCapacityStep (tempC : Nat) : Nat :=
+  if tempC < glassTransitionTempC then 30 else 50
+
+theorem glassTransition_value : glassTransitionTempC = 100 := rfl
+
+theorem glassy_example : isGlassy 50 := by
+  unfold isGlassy glassTransitionTempC
+  decide
+
+/-- At the transition temperature itself the polymer is no
+longer glassy: the rubbery side starts at `Tg`. -/
+theorem not_glassy_at_transition : ¬ isGlassy glassTransitionTempC := by
+  unfold isGlassy
+  exact Nat.lt_irrefl _
+
+/-- Worked values: the heat capacity is 30 at 50 degrees and
+50 at 150 degrees. -/
+theorem heatCapacityStep_examples :
+    heatCapacityStep 50 = 30 ∧ heatCapacityStep 150 = 50 := ⟨rfl, rfl⟩
+
+/-- Below the transition the heat capacity is the glassy
+value, whatever the exact temperature. -/
+theorem heatCapacityStep_below {tempC : Nat}
+    (h : tempC < glassTransitionTempC) :
+    heatCapacityStep tempC = 30 := by
+  unfold heatCapacityStep
+  simp [h]
+
+/-- At or above the transition the heat capacity is the
+rubbery value. -/
+theorem heatCapacityStep_above {tempC : Nat}
+    (h : glassTransitionTempC ≤ tempC) :
+    heatCapacityStep tempC = 50 := by
+  have h2 : ¬ tempC < glassTransitionTempC := by omega
+  unfold heatCapacityStep
+  simp [h2]
+
+/-- The step is up, not down: the rubbery heat capacity is
+strictly above the glassy one. -/
+theorem heatCapacityStep_up :
+    heatCapacityStep 50 < heatCapacityStep 150 := by
+  decide
+
+/-- The heat capacity never exceeds the rubbery value and
+never falls below the glassy value: it takes only the two
+step values. -/
+theorem heatCapacityStep_bounds (tempC : Nat) :
+    30 ≤ heatCapacityStep tempC ∧ heatCapacityStep tempC ≤ 50 := by
+  unfold heatCapacityStep
+  split <;> decide
+
+/-- Heating through the transition never lowers the heat
+capacity in the worked step across `Tg`. -/
+theorem heatCapacityStep_step_gain :
+    heatCapacityStep (glassTransitionTempC + 1) -
+      heatCapacityStep (glassTransitionTempC - 1) = 20 := by
+  decide
+
+/-! ## Problem 36: Rubber elasticity from entropy
+
+Rule: rubber resists stretching for an entropy reason, not an
+energy reason. A stretched chain has fewer shapes it can take,
+so stretching lowers its entropy, and the retractive force is
+the push back toward the high entropy coiled state. The force
+therefore rises with temperature (hotter chains push back
+harder, the opposite of a metal spring) and with the stretch.
+In this recorded model the entropy drop is 10 recorded units
+per unit of stretch, and the retractive force is the
+temperature step times the stretch.
+-/
+
+/-- Entropy drop in recorded units for a stretch: 10 units
+per unit of stretch, since each unit rules out more shapes. -/
+def rubberEntropyDrop (stretch : Nat) : Nat := 10 * stretch
+
+/-- Retractive force in recorded units: temperature step
+times stretch, the entropic force law. -/
+def rubberRetractiveForce (tempStep stretch : Nat) : Nat :=
+  tempStep * stretch
+
+/-- No stretch, no entropy drop and no force. -/
+theorem rubber_zero_stretch (tempStep : Nat) :
+    rubberEntropyDrop 0 = 0 ∧ rubberRetractiveForce tempStep 0 = 0 := by
+  constructor
+  · unfold rubberEntropyDrop
+    simp
+  · unfold rubberRetractiveForce
+    simp
+
+/-- At temperature step 0 there is no force either: with no
+thermal motion there is no push back to the coiled state. -/
+theorem rubber_zero_temp (stretch : Nat) :
+    rubberRetractiveForce 0 stretch = 0 := by
+  unfold rubberRetractiveForce
+  simp
+
+/-- Worked values: a stretch of 3 drops the entropy by 30,
+and at temperature step 3 a stretch of 4 gives a force of 12. -/
+theorem rubber_examples :
+    rubberEntropyDrop 3 = 30 ∧ rubberRetractiveForce 3 4 = 12 :=
+  ⟨rfl, rfl⟩
+
+/-- More stretch never drops the entropy less. -/
+theorem rubberEntropyDrop_mono {s1 s2 : Nat} (h : s1 ≤ s2) :
+    rubberEntropyDrop s1 ≤ rubberEntropyDrop s2 :=
+  Nat.mul_le_mul_left 10 h
+
+/-- Hotter never weakens the force at the same stretch: the
+sign of the temperature effect is the entropic signature. -/
+theorem rubberForce_mono_temp {t1 t2 stretch : Nat} (h : t1 ≤ t2) :
+    rubberRetractiveForce t1 stretch ≤ rubberRetractiveForce t2 stretch :=
+  Nat.mul_le_mul_right stretch h
+
+/-- More stretch never weakens the force at the same
+temperature step. -/
+theorem rubberForce_mono_stretch {tempStep s1 s2 : Nat} (h : s1 ≤ s2) :
+    rubberRetractiveForce tempStep s1 ≤
+      rubberRetractiveForce tempStep s2 :=
+  Nat.mul_le_mul_left tempStep h
+
+/-- A positive stretch at a positive temperature step gives
+a positive retractive force and a positive entropy drop. -/
+theorem rubber_pos {tempStep stretch : Nat}
+    (ht : 0 < tempStep) (hs : 0 < stretch) :
+    0 < rubberRetractiveForce tempStep stretch ∧
+    0 < rubberEntropyDrop stretch :=
+  ⟨Nat.mul_pos ht hs, Nat.mul_pos (by decide) hs⟩
+
+/-- Doubling the stretch doubles the force at a fixed
+temperature step. -/
+theorem rubberForce_double_stretch (tempStep stretch : Nat) :
+    rubberRetractiveForce tempStep (stretch + stretch) =
+      rubberRetractiveForce tempStep stretch +
+        rubberRetractiveForce tempStep stretch := by
+  unfold rubberRetractiveForce
+  rw [Nat.mul_add]
+
+/-! ## Problem 37: Crosslink density and stiffness
+
+Rule: crosslinks tie the polymer chains into one network, and
+the network stiffness is set by how many crosslinks there are.
+Rubber elasticity theory gives the shear modulus as the
+crosslink density times the thermal factor, `G = nu * R * T`
+in textbook form: double the crosslink density and the rubber
+is twice as stiff, with no crosslinks there is no network and
+no rubber stiffness at all, only a flowing liquid. In this
+recorded model the modulus is the crosslink density times the
+temperature step, in recorded units.
+-/
+
+/-- Shear modulus in recorded units: crosslink density times
+the temperature step, the `G = nu * R * T` form. -/
+def crosslinkModulus (density tempStep : Nat) : Nat :=
+  density * tempStep
+
+/-- Total stiffness of a piece in recorded units: the modulus
+times the number of recorded volume units. -/
+def crosslinkStiffness (density tempStep volume : Nat) : Nat :=
+  crosslinkModulus density tempStep * volume
+
+/-- No crosslinks, no network modulus, at any temperature
+step: the uncrosslinked polymer flows. -/
+theorem crosslinkModulus_zero_density (tempStep : Nat) :
+    crosslinkModulus 0 tempStep = 0 := by
+  unfold crosslinkModulus
+  simp
+
+/-- Worked values: density 2 at step 3 gives a modulus of 6,
+and density 4 at step 3 gives 12, exactly double. -/
+theorem crosslinkModulus_examples :
+    crosslinkModulus 2 3 = 6 ∧ crosslinkModulus 4 3 = 12 := ⟨rfl, rfl⟩
+
+/-- More crosslinks never soften the network at the same
+temperature step. -/
+theorem crosslinkModulus_mono_density {d1 d2 tempStep : Nat}
+    (h : d1 ≤ d2) :
+    crosslinkModulus d1 tempStep ≤ crosslinkModulus d2 tempStep :=
+  Nat.mul_le_mul_right tempStep h
+
+/-- A larger temperature step never lowers the modulus at
+the same crosslink density. -/
+theorem crosslinkModulus_mono_temp {density t1 t2 : Nat} (h : t1 ≤ t2) :
+    crosslinkModulus density t1 ≤ crosslinkModulus density t2 :=
+  Nat.mul_le_mul_left density h
+
+/-- Positive density at a positive temperature step gives a
+positive modulus: the network really resists. -/
+theorem crosslinkModulus_pos {density tempStep : Nat}
+    (hd : 0 < density) (ht : 0 < tempStep) :
+    0 < crosslinkModulus density tempStep :=
+  Nat.mul_pos hd ht
+
+/-- Doubling the crosslink density doubles the modulus at a
+fixed temperature step: stiffness is linear in density. -/
+theorem crosslinkModulus_double_density (density tempStep : Nat) :
+    crosslinkModulus (density + density) tempStep =
+      crosslinkModulus density tempStep +
+        crosslinkModulus density tempStep := by
+  unfold crosslinkModulus
+  rw [Nat.add_mul]
+
+/-- The stiffness scales with the piece as well: two volume
+units of the worked network give a stiffness of 12. -/
+theorem crosslinkStiffness_example :
+    crosslinkStiffness 2 3 2 = 12 := rfl
+
+/-! ## Problem 38: Alloy strengthening routes
+
+Rule: a pure metal is soft because dislocations move easily,
+and each strengthening route works by putting obstacles in
+their way. Solid solution atoms strain the lattice, fine
+precipitates block the slip planes, small grains stop
+dislocations at the boundaries (the Hall Petch route), and
+prior cold work tangles dislocations against each other. Each
+route adds its own increment to the yield strength on top of
+the base metal, so a strengthened alloy is never weaker than
+its base, and in this recorded table precipitation is the
+strongest single route. Increments are in megapascals.
+-/
+
+inductive StrengtheningRoute where
+  | solidSolution | precipitation | grainRefinement | workHardening
+  deriving DecidableEq, Repr
+
+/-- Yield strength increment of each route, in megapascals. -/
+def strengtheningIncrementMPa : StrengtheningRoute -> Nat
+  | .solidSolution => 50
+  | .precipitation => 150
+  | .grainRefinement => 80
+  | .workHardening => 100
+
+/-- Yield strength of the alloy after one route: the base
+yield strength plus that route's increment. -/
+def strengthenedYieldMPa (baseMPa : Nat) (route : StrengtheningRoute) :
+    Nat :=
+  baseMPa + strengtheningIncrementMPa route
+
+theorem solidSolution_increment :
+    strengtheningIncrementMPa .solidSolution = 50 := rfl
+
+theorem precipitation_increment :
+    strengtheningIncrementMPa .precipitation = 150 := rfl
+
+theorem grainRefinement_increment :
+    strengtheningIncrementMPa .grainRefinement = 80 := rfl
+
+theorem workHardening_increment :
+    strengtheningIncrementMPa .workHardening = 100 := rfl
+
+/-- The route order in this table: precipitation strongest,
+then work hardening, then grain refinement, then solid
+solution. -/
+theorem strengtheningIncrement_order :
+    strengtheningIncrementMPa .solidSolution <
+      strengtheningIncrementMPa .grainRefinement ∧
+    strengtheningIncrementMPa .grainRefinement <
+      strengtheningIncrementMPa .workHardening ∧
+    strengtheningIncrementMPa .workHardening <
+      strengtheningIncrementMPa .precipitation := by
+  decide
+
+/-- Precipitation is the strongest single route here: no
+route's increment exceeds it. -/
+theorem strengtheningIncrement_at_most_precipitation
+    (route : StrengtheningRoute) :
+    strengtheningIncrementMPa route ≤
+      strengtheningIncrementMPa .precipitation := by
+  cases route <;> decide
+
+/-- Every route has a positive increment: each one really
+does put obstacles in the way of dislocations. -/
+theorem strengtheningIncrement_pos (route : StrengtheningRoute) :
+    0 < strengtheningIncrementMPa route := by
+  cases route <;> decide
+
+/-- Worked example: a base of 200 megapascals strengthened by
+precipitation yields at 350 megapascals. -/
+theorem strengthenedYield_example :
+    strengthenedYieldMPa 200 .precipitation = 350 := rfl
+
+/-- Strengthening never weakens: the strengthened yield is
+at least the base yield, for every route. -/
+theorem strengthenedYield_ge_base (baseMPa : Nat)
+    (route : StrengtheningRoute) :
+    baseMPa ≤ strengthenedYieldMPa baseMPa route :=
+  Nat.le_add_right baseMPa _
+
+/-- A stronger base gives a stronger alloy under the same
+route: the increment adds on top, it does not replace. -/
+theorem strengthenedYield_mono_base {b1 b2 : Nat}
+    (h : b1 ≤ b2) (route : StrengtheningRoute) :
+    strengthenedYieldMPa b1 route ≤ strengthenedYieldMPa b2 route :=
+  Nat.add_le_add_right h _
+
+/-- At the same base, precipitation beats every other route:
+its strengthened yield is at least any other route's. -/
+theorem strengthenedYield_precipitation_max (baseMPa : Nat)
+    (route : StrengtheningRoute) :
+    strengthenedYieldMPa baseMPa route ≤
+      strengthenedYieldMPa baseMPa .precipitation :=
+  Nat.add_le_add_left
+    (strengtheningIncrement_at_most_precipitation route) baseMPa
 
 end MaterialsScience.Core
