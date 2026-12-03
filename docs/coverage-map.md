@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-materials-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 29. Other Lean work covers 5. Neither covers (the gap) 16. Total 50.
+Counts: Science in Lean covers 33. Other Lean work covers 5. Neither covers (the gap) 12. Total 50.
 
 ## Bonding and crystals (8)
 
@@ -63,15 +63,15 @@ Counts: Science in Lean covers 29. Other Lean work covers 5. Neither covers (the
 | 32 | Curie temperature order | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave7, MagneticMaterial, curieTempK, isFerromagnetic, iron_curie (1043), cobalt_curie (1388), nickel_curie (627), gadolinium_curie (294), curieTemp_order, curieTemp_at_most_cobalt, all_ferromagnetic_at_200, curie_split_at_1000, not_ferromagnetic_at_curie |
 | 33 | Domain wall motion | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave7, wallPinningField (5), wallDisplacement, wallPosition, wallDisplacement_at_pinning, wallDisplacement_below_pinning, wallDisplacement_examples (12, 20), wallDisplacement_mono_field, wallDisplacement_mono_steps, wallDisplacement_pos |
 | 34 | Polymer chain length averages | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave7, numberAverageLength, weightAverageLength, polydispersityPerMille, polymerAverages_example (20, 25), weight_ge_number_example, polymerAverages_uniform_example, numberAverageLength_symm, numberAverageLength_uniform, polydispersity_examples (1250, 1000) |
-| 35 | Glass transition step | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 36 | Rubber elasticity from entropy | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 37 | Crosslink density and stiffness | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 35 | Glass transition step | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave8, glassTransitionTempC (100), isGlassy, heatCapacityStep, heatCapacityStep_examples (30, 50), heatCapacityStep_below, heatCapacityStep_above, heatCapacityStep_up, heatCapacityStep_bounds |
+| 36 | Rubber elasticity from entropy | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave8, rubberEntropyDrop, rubberRetractiveForce, rubber_examples (30, 12), rubberEntropyDrop_mono, rubberForce_mono_temp, rubberForce_mono_stretch, rubber_pos, rubberForce_double_stretch |
+| 37 | Crosslink density and stiffness | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave8, crosslinkModulus, crosslinkStiffness, crosslinkModulus_zero_density, crosslinkModulus_examples (6, 12), crosslinkModulus_mono_density, crosslinkModulus_mono_temp, crosslinkModulus_pos, crosslinkModulus_double_density |
 
 ## Metals, ceramics and composites (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 38 | Alloy strengthening routes | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 38 | Alloy strengthening routes | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave8, StrengtheningRoute, strengtheningIncrementMPa, strengthenedYieldMPa, strengtheningIncrement_order, strengtheningIncrement_at_most_precipitation (150), strengthenedYield_example (350), strengthenedYield_ge_base, strengthenedYield_precipitation_max |
 | 39 | Corrosion cell potential | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 40 | Ceramic brittleness origin | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 41 | Glass fracture mirror pattern | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
