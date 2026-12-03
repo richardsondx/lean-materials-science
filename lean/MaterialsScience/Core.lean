@@ -7,8 +7,9 @@ Textbook results for the first gap problems in the coverage map:
 unit cell atom counts, packing fractions, Miller index plane families,
 the sign of grain boundary energy, dislocation Burgers vectors,
 the lever rule, the eutectic point, Fick diffusion, the nucleation
-barrier, grain growth, heat treatment hardening, and phase fractions
-from cooling.
+barrier, grain growth, heat treatment hardening, phase fractions
+from cooling, stress and strain, the yield offset rule, fracture
+toughness, and fatigue life.
 This file uses Lean core only. Every proof in this file is complete.
 -/
 
@@ -675,5 +676,257 @@ fraction and remainder always add back to the whole. -/
 theorem transformed_add_remainder (steps : Nat) :
     transformedPerMille steps + (1000 - transformedPerMille steps) = 1000 :=
   Nat.add_sub_cancel' (transformed_at_most_whole steps)
+
+/-! ## Problem 16: Stress and strain, elastic slope
+
+Rule: in the elastic range stress is proportional to strain,
+Hooke law `sigma = E * epsilon`, where `E` is the Young modulus,
+the slope of the stress strain line. For steel `E` is about
+200 gigapascals. With strain recorded in thousandths, the stress
+in megapascals is the modulus in gigapascals times the strain
+in thousandths, since one gigapascal times one thousandth is
+one megapascal. No strain means no stress, and doubling the
+strain doubles the stress.
+-/
+
+/-- Young modulus of steel, in gigapascals. -/
+def youngsModulusSteelGPa : Nat := 200
+
+/-- Elastic stress in megapascals for a modulus in gigapascals
+and a strain in thousandths: the Hooke law product. -/
+def elasticStressMPa (modulusGPa strainPerMille : Nat) : Nat :=
+  modulusGPa * strainPerMille
+
+/-- No strain, no stress, whatever the modulus. -/
+theorem elasticStress_zero_strain (modulusGPa : Nat) :
+    elasticStressMPa modulusGPa 0 = 0 := by
+  unfold elasticStressMPa
+  simp
+
+/-- The slope itself: one thousandth of strain in steel gives
+200 megapascals of stress, the modulus read off the line. -/
+theorem steel_slope_one :
+    elasticStressMPa youngsModulusSteelGPa 1 = 200 := rfl
+
+/-- Worked example: five thousandths of strain in steel give
+1000 megapascals of stress. -/
+theorem steel_stress_example :
+    elasticStressMPa youngsModulusSteelGPa 5 = 1000 := rfl
+
+/-- A stiffer material (larger modulus) at the same strain
+carries at least as much stress: the slope orders the stress. -/
+theorem elasticStress_mono_modulus {e1 e2 strain : Nat} (h : e1 ≤ e2) :
+    elasticStressMPa e1 strain ≤ elasticStressMPa e2 strain :=
+  Nat.mul_le_mul_right strain h
+
+/-- More strain never means less elastic stress. -/
+theorem elasticStress_mono_strain {modulus s1 s2 : Nat} (h : s1 ≤ s2) :
+    elasticStressMPa modulus s1 ≤ elasticStressMPa modulus s2 :=
+  Nat.mul_le_mul_left modulus h
+
+/-- Doubling the strain doubles the stress: the elastic line
+is straight, with no curvature term. -/
+theorem elasticStress_double_strain (modulus strain : Nat) :
+    elasticStressMPa modulus (strain + strain) =
+      elasticStressMPa modulus strain + elasticStressMPa modulus strain := by
+  unfold elasticStressMPa
+  rw [Nat.mul_add]
+
+/-- Any positive strain in a material with positive modulus
+gives a positive stress. -/
+theorem elasticStress_pos {modulus strain : Nat}
+    (he : 0 < modulus) (hs : 0 < strain) :
+    0 < elasticStressMPa modulus strain :=
+  Nat.mul_pos he hs
+
+/-! ## Problem 17: Yield point offset rule
+
+Rule: many metals have no sharp yield point, so the yield
+strength is defined by the 0.2 percent offset rule: draw a line
+parallel to the elastic slope, shifted by a plastic strain of
+0.2 percent (2 thousandths), and read the stress where it meets
+the stress strain curve. That stress is the proof stress. On the
+offset line the stress is the modulus times the strain past the
+offset, so it is zero exactly at the offset strain.
+-/
+
+/-- The offset strain of the rule, in thousandths: 0.2 percent. -/
+def offsetStrainPerMille : Nat := 2
+
+/-- Stress on the offset line, in megapascals: the modulus times
+the strain in thousandths past the offset strain. -/
+def offsetStressMPa (modulusGPa totalStrainPerMille : Nat) : Nat :=
+  modulusGPa * (totalStrainPerMille - offsetStrainPerMille)
+
+/-- Plastic strain in thousandths: total strain minus the
+elastic part recovered on unloading. -/
+def plasticStrainPerMille (totalStrain elasticStrain : Nat) : Nat :=
+  totalStrain - elasticStrain
+
+theorem offsetStrain_value : offsetStrainPerMille = 2 := rfl
+
+/-- At the offset strain itself the offset line is at zero
+stress: the line starts there on the strain axis. -/
+theorem offsetStress_at_offset (modulusGPa : Nat) :
+    offsetStressMPa modulusGPa offsetStrainPerMille = 0 := by
+  unfold offsetStressMPa offsetStrainPerMille
+  simp
+
+/-- Worked example: steel at seven thousandths of total strain
+sits at 1000 megapascals on the offset line, five thousandths
+past the offset at a slope of 200. -/
+theorem offsetStress_example :
+    offsetStressMPa youngsModulusSteelGPa 7 = 1000 := rfl
+
+/-- The defining check of the rule: when the plastic strain is
+exactly the offset, the total strain is the elastic strain plus
+the offset strain. -/
+theorem plastic_at_offset (elasticStrain : Nat) :
+    plasticStrainPerMille (elasticStrain + offsetStrainPerMille)
+      elasticStrain = offsetStrainPerMille := by
+  unfold plasticStrainPerMille offsetStrainPerMille
+  omega
+
+/-- Past the offset, more total strain never means less stress
+on the offset line: it stays parallel to the elastic slope. -/
+theorem offsetStress_mono {modulus s1 s2 : Nat} (h : s1 ≤ s2) :
+    offsetStressMPa modulus s1 ≤ offsetStressMPa modulus s2 :=
+  Nat.mul_le_mul_left modulus (Nat.sub_le_sub_right h _)
+
+/-- Below the offset strain the offset line has not started:
+its recorded stress is zero for every smaller strain. -/
+theorem offsetStress_zero_below {modulus strain : Nat}
+    (h : strain ≤ offsetStrainPerMille) :
+    offsetStressMPa modulus strain = 0 := by
+  unfold offsetStressMPa
+  have h2 : strain - offsetStrainPerMille = 0 := by omega
+  rw [h2, Nat.mul_zero]
+
+/-! ## Problem 18: Fracture toughness threshold
+
+Rule: a crack grows when the stress intensity at its tip
+reaches the fracture toughness of the material, the threshold
+`K_IC`. In recorded units the stress intensity is the applied
+stress times a crack size factor, and the threshold here is
+50 megapascal root metres. Below the threshold the crack is
+stable, at or above it the part fails by fast fracture.
+-/
+
+/-- Fracture toughness threshold, in megapascal root metres. -/
+def fractureToughnessThreshold : Nat := 50
+
+/-- Stress intensity in recorded units: applied stress in
+megapascals times the crack size factor. -/
+def stressIntensity (stressMPa crackFactor : Nat) : Nat :=
+  stressMPa * crackFactor
+
+/-- The crack reaches the failure threshold when the stress
+intensity is at least the fracture toughness. -/
+def reachesFractureThreshold (stressMPa crackFactor : Nat) : Prop :=
+  fractureToughnessThreshold ≤ stressIntensity stressMPa crackFactor
+
+theorem fractureToughness_value : fractureToughnessThreshold = 50 := rfl
+
+/-- Worked safe case: stress 10 and crack factor 4 give an
+intensity of 40, strictly below the threshold. -/
+theorem stressIntensity_below :
+    stressIntensity 10 4 = 40 ∧
+    stressIntensity 10 4 < fractureToughnessThreshold := by
+  decide
+
+/-- At stress 10 and crack factor 5 the intensity is exactly
+the threshold, so the crack reaches it and the part fails. -/
+theorem stressIntensity_at_threshold :
+    stressIntensity 10 5 = fractureToughnessThreshold ∧
+    reachesFractureThreshold 10 5 := by
+  constructor
+  · rfl
+  · unfold reachesFractureThreshold stressIntensity fractureToughnessThreshold
+    decide
+
+/-- Past the threshold: stress 10 and crack factor 6 give an
+intensity of 60, above the toughness. -/
+theorem stressIntensity_above :
+    stressIntensity 10 6 = 60 ∧
+    fractureToughnessThreshold < stressIntensity 10 6 := by
+  decide
+
+/-- No crack, no intensity: a zero crack factor gives zero
+stress intensity at any applied stress. -/
+theorem stressIntensity_zero_crack (stressMPa : Nat) :
+    stressIntensity stressMPa 0 = 0 := by
+  unfold stressIntensity
+  simp
+
+/-- Raising the applied stress never lowers the intensity,
+so a crack safe at one stress can only move toward the
+threshold as the stress grows. -/
+theorem stressIntensity_mono_stress {s1 s2 crackFactor : Nat}
+    (h : s1 ≤ s2) :
+    stressIntensity s1 crackFactor ≤ stressIntensity s2 crackFactor :=
+  Nat.mul_le_mul_right crackFactor h
+
+/-- A longer crack (larger crack factor) never lowers the
+intensity at a fixed stress. -/
+theorem stressIntensity_mono_crack {stress c1 c2 : Nat} (h : c1 ≤ c2) :
+    stressIntensity stress c1 ≤ stressIntensity stress c2 :=
+  Nat.mul_le_mul_left stress h
+
+/-! ## Problem 19: Fatigue life in cycles
+
+Rule: under repeated loading a part fails after a number of
+cycles that falls steeply as the stress range grows: the S-N
+curve. In this recorded step model a low load lasts a million
+cycles, a medium load a hundred thousand, and a high load ten
+thousand. Damage adds by the Miner rule: cycling for half of a
+load level's life uses up 500 thousandths of the total life.
+-/
+
+inductive FatigueLoad where
+  | low | medium | high
+  deriving DecidableEq, Repr
+
+/-- Cycles to failure at each load level, the S-N step values. -/
+def fatigueLifeCycles : FatigueLoad -> Nat
+  | .low => 1000000
+  | .medium => 100000
+  | .high => 10000
+
+/-- Miner damage in thousandths: cycles run times 1000, divided
+by the life at that load level. -/
+def minerDamagePerMille (cycles life : Nat) : Nat :=
+  cycles * 1000 / life
+
+theorem low_fatigue_life : fatigueLifeCycles .low = 1000000 := rfl
+
+theorem medium_fatigue_life : fatigueLifeCycles .medium = 100000 := rfl
+
+theorem high_fatigue_life : fatigueLifeCycles .high = 10000 := rfl
+
+/-- The S-N order: a higher load always means a shorter life. -/
+theorem fatigueLife_order :
+    fatigueLifeCycles .high < fatigueLifeCycles .medium ∧
+    fatigueLifeCycles .medium < fatigueLifeCycles .low := by
+  decide
+
+/-- Every load level has a positive life: no level fails on
+the first cycle in this model. -/
+theorem fatigueLife_pos (load : FatigueLoad) :
+    0 < fatigueLifeCycles load := by
+  cases load <;> decide
+
+/-- No load level outlasts the low load level. -/
+theorem fatigueLife_at_most_low (load : FatigueLoad) :
+    fatigueLifeCycles load ≤ fatigueLifeCycles .low := by
+  cases load <;> decide
+
+/-- Miner rule worked values: no cycles do no damage, half of
+the medium life uses 500 thousandths, and the full medium life
+uses the whole 1000 thousandths. -/
+theorem minerDamage_examples :
+    minerDamagePerMille 0 (fatigueLifeCycles .medium) = 0 ∧
+    minerDamagePerMille 50000 (fatigueLifeCycles .medium) = 500 ∧
+    minerDamagePerMille 100000 (fatigueLifeCycles .medium) = 1000 :=
+  ⟨rfl, rfl, rfl⟩
 
 end MaterialsScience.Core

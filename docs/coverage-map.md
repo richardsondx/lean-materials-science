@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-materials-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 13. Other Lean work covers 5. Neither covers (the gap) 32. Total 50.
+Counts: Science in Lean covers 17. Other Lean work covers 5. Neither covers (the gap) 28. Total 50.
 
 ## Bonding and crystals (8)
 
@@ -34,10 +34,10 @@ Counts: Science in Lean covers 13. Other Lean work covers 5. Neither covers (the
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 16 | Stress and strain, elastic slope | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 17 | Yield point offset rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 18 | Fracture toughness threshold | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 19 | Fatigue life in cycles | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 16 | Stress and strain, elastic slope | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave4, youngsModulusSteelGPa (200), elasticStressMPa, elasticStress_zero_strain, steel_slope_one, steel_stress_example, elasticStress_mono_modulus, elasticStress_mono_strain, elasticStress_double_strain, elasticStress_pos |
+| 17 | Yield point offset rule | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave4, offsetStrainPerMille (2), offsetStressMPa, plasticStrainPerMille, offsetStrain_value, offsetStress_at_offset, offsetStress_example, plastic_at_offset, offsetStress_mono, offsetStress_zero_below |
+| 18 | Fracture toughness threshold | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave4, fractureToughnessThreshold (50), stressIntensity, reachesFractureThreshold, fractureToughness_value, stressIntensity_below, stressIntensity_at_threshold, stressIntensity_above, stressIntensity_zero_crack, stressIntensity_mono_stress, stressIntensity_mono_crack |
+| 19 | Fatigue life in cycles | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave4, FatigueLoad, fatigueLifeCycles, minerDamagePerMille, low_fatigue_life (1000000), medium_fatigue_life (100000), high_fatigue_life (10000), fatigueLife_order, fatigueLife_pos, fatigueLife_at_most_low, minerDamage_examples |
 | 20 | Creep rate with temperature | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 21 | Hardness scale conversion limits | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 22 | Composite rule of mixtures | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
