@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-materials-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 33. Other Lean work covers 5. Neither covers (the gap) 12. Total 50.
+Counts: Science in Lean covers 37. Other Lean work covers 5. Neither covers (the gap) 8. Total 50.
 
 ## Bonding and crystals (8)
 
@@ -72,10 +72,10 @@ Counts: Science in Lean covers 33. Other Lean work covers 5. Neither covers (the
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
 | 38 | Alloy strengthening routes | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave8, StrengtheningRoute, strengtheningIncrementMPa, strengthenedYieldMPa, strengtheningIncrement_order, strengtheningIncrement_at_most_precipitation (150), strengthenedYield_example (350), strengthenedYield_ge_base, strengthenedYield_precipitation_max |
-| 39 | Corrosion cell potential | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 40 | Ceramic brittleness origin | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 41 | Glass fracture mirror pattern | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 42 | Fibre composite load share | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 39 | Corrosion cell potential | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave9, zincPotentialMilliV (-760), ironPotentialMilliV (-440), copperPotentialMilliV (340), cellPotentialMilliV, zinc_copper_cell (1100), iron_copper_cell (780), potential_order, zinc_is_anode_against_copper, cell_self_zero, cellPotential_pos, cellPotential_swap, cellPotential_mono_cathode |
+| 40 | Ceramic brittleness origin | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave9, SlipMaterial, usableSlipSystems, fracturePlasticStrainPerMille, ceramic_slip_systems (2), metal_slip_systems (12), ceramic_fewer_slip_systems, plasticStrain_examples (1, 300), ceramic_more_brittle, brittleness_gaps |
+| 41 | Glass fracture mirror pattern | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave9, FractureStress, mirrorRadius, mistRadius, low_mirror_radius (30), medium_mirror_radius (15), high_mirror_radius (5), mirrorRadius_order, mistRadius_examples (60, 30, 10), mirror_lt_mist, mirrorRadius_at_most_low |
+| 42 | Fibre composite load share | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave9, fibreLoadPart, matrixLoadPart, totalLoadPart, fibreLoadSharePerMille, loadParts_sum, loadParts_example (100000, 5000, 105000), fibreLoadShare_example (952), fibreLoadShare_above_volume, fibreLoadShare_no_fibre, fibreLoadShare_all_fibre, fibreLoadPart_ratio_example |
 | 43 | Interface bond strength test | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 44 | Coating wear rate | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 
