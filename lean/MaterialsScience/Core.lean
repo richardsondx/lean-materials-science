@@ -13,7 +13,9 @@ toughness, fatigue life, creep rate with temperature, hardness
 scale conversion limits, the composite rule of mixtures,
 semiconductor carrier counts, the Hall effect sign, thermal
 conductivity from carriers, the superconductor zero resistance
-state, and the magnetoresistance change.
+state, the magnetoresistance change, the hysteresis loop area,
+Curie temperature order, domain wall motion, and polymer chain
+length averages.
 This file uses Lean core only. Every proof in this file is complete.
 -/
 
@@ -1516,5 +1518,325 @@ theorem magnetoresistanceChange_accelerates :
     magnetoresistanceChange 10 1 - magnetoresistanceChange 10 0 <
       magnetoresistanceChange 10 2 - magnetoresistanceChange 10 1 := by
   decide
+
+/-! ## Problem 31: Hysteresis loop area meaning
+
+Rule: cycling a magnet around its hysteresis loop costs energy.
+The area enclosed by the loop is exactly the energy dissipated
+as heat per cycle, per unit volume of material. In the recorded
+rectangular loop model the area is the field width of the loop
+times its magnetisation height, so a wider or taller loop wastes
+more energy each cycle, a loop of zero width wastes nothing,
+and the loss over many cycles is the per cycle area times the
+number of cycles. Values are in recorded units.
+-/
+
+/-- Loop area in recorded units: field width times magnetisation
+height of the recorded rectangular loop. -/
+def hysteresisLoopArea (fieldWidth magHeight : Nat) : Nat :=
+  fieldWidth * magHeight
+
+/-- Energy dissipated per cycle, per unit volume: by the area
+meaning of the loop, this is the loop area itself. -/
+def hysteresisEnergyPerCycle (fieldWidth magHeight : Nat) : Nat :=
+  hysteresisLoopArea fieldWidth magHeight
+
+/-- Total energy dissipated over a number of cycles. -/
+def hysteresisTotalLoss (cycles fieldWidth magHeight : Nat) : Nat :=
+  cycles * hysteresisLoopArea fieldWidth magHeight
+
+/-- Worked example: a loop of width 4 and height 3 encloses an
+area of 12, so each cycle dissipates 12 units of energy. -/
+theorem hysteresisLoopArea_example :
+    hysteresisLoopArea 4 3 = 12 ∧ hysteresisEnergyPerCycle 4 3 = 12 :=
+  ⟨rfl, rfl⟩
+
+/-- A loop of zero width encloses no area and wastes no energy,
+whatever its height. -/
+theorem hysteresisLoopArea_zero_width (magHeight : Nat) :
+    hysteresisLoopArea 0 magHeight = 0 := by
+  unfold hysteresisLoopArea
+  simp
+
+/-- A loop of zero height encloses no area either. -/
+theorem hysteresisLoopArea_zero_height (fieldWidth : Nat) :
+    hysteresisLoopArea fieldWidth 0 = 0 := by
+  unfold hysteresisLoopArea
+  simp
+
+/-- A wider loop never encloses a smaller area at the same
+height: soft magnets use narrow loops to cut the loss. -/
+theorem hysteresisLoopArea_mono_width {w1 w2 magHeight : Nat}
+    (h : w1 ≤ w2) :
+    hysteresisLoopArea w1 magHeight ≤ hysteresisLoopArea w2 magHeight :=
+  Nat.mul_le_mul_right magHeight h
+
+/-- A taller loop never encloses a smaller area at the same
+width. -/
+theorem hysteresisLoopArea_mono_height {fieldWidth h1 h2 : Nat}
+    (h : h1 ≤ h2) :
+    hysteresisLoopArea fieldWidth h1 ≤ hysteresisLoopArea fieldWidth h2 :=
+  Nat.mul_le_mul_left fieldWidth h
+
+/-- A loop with positive width and height dissipates a positive
+energy every cycle. -/
+theorem hysteresisEnergyPerCycle_pos {fieldWidth magHeight : Nat}
+    (hw : 0 < fieldWidth) (hh : 0 < magHeight) :
+    0 < hysteresisEnergyPerCycle fieldWidth magHeight :=
+  Nat.mul_pos hw hh
+
+/-- The loss adds up by cycles: 5 cycles of the worked loop
+dissipate 60, and no cycles dissipate nothing. -/
+theorem hysteresisTotalLoss_examples :
+    hysteresisTotalLoss 5 4 3 = 60 ∧ hysteresisTotalLoss 0 4 3 = 0 :=
+  ⟨rfl, rfl⟩
+
+/-- Doubling the loop width doubles the per cycle loss: the
+area, and so the wasted energy, is linear in the width. -/
+theorem hysteresisLoopArea_double_width (fieldWidth magHeight : Nat) :
+    hysteresisLoopArea (fieldWidth + fieldWidth) magHeight =
+      hysteresisLoopArea fieldWidth magHeight +
+        hysteresisLoopArea fieldWidth magHeight := by
+  unfold hysteresisLoopArea
+  rw [Nat.add_mul]
+
+/-! ## Problem 32: Curie temperature order
+
+Rule: a ferromagnet keeps its spontaneous magnetisation only
+below its Curie temperature. Above that temperature thermal
+motion destroys the order and the material is paramagnetic.
+Each material has its own Curie temperature, in kelvin here:
+gadolinium 294, nickel 627, iron 1043, and cobalt 1388, the
+highest of the four. So at one fixed temperature some of these
+materials are still ferromagnetic while others are not.
+-/
+
+inductive MagneticMaterial where
+  | iron | cobalt | nickel | gadolinium
+  deriving DecidableEq, Repr
+
+/-- Curie temperature of each material, in kelvin. -/
+def curieTempK : MagneticMaterial -> Nat
+  | .iron => 1043
+  | .cobalt => 1388
+  | .nickel => 627
+  | .gadolinium => 294
+
+/-- The material is ferromagnetic exactly when its temperature
+is below its Curie temperature. -/
+def isFerromagnetic (m : MagneticMaterial) (tempK : Nat) : Prop :=
+  tempK < curieTempK m
+
+theorem iron_curie : curieTempK .iron = 1043 := rfl
+
+theorem cobalt_curie : curieTempK .cobalt = 1388 := rfl
+
+theorem nickel_curie : curieTempK .nickel = 627 := rfl
+
+theorem gadolinium_curie : curieTempK .gadolinium = 294 := rfl
+
+/-- The Curie order: cobalt highest, then iron, then nickel,
+then gadolinium lowest. -/
+theorem curieTemp_order :
+    curieTempK .gadolinium < curieTempK .nickel ∧
+    curieTempK .nickel < curieTempK .iron ∧
+    curieTempK .iron < curieTempK .cobalt := by
+  decide
+
+/-- Cobalt has the highest Curie temperature of the four: no
+listed material orders magnetically above it. -/
+theorem curieTemp_at_most_cobalt (m : MagneticMaterial) :
+    curieTempK m ≤ curieTempK .cobalt := by
+  cases m <;> decide
+
+/-- At 200 kelvin all four materials are below their Curie
+temperatures, so all four are ferromagnetic. -/
+theorem all_ferromagnetic_at_200 (m : MagneticMaterial) :
+    isFerromagnetic m 200 := by
+  cases m <;> unfold isFerromagnetic curieTempK <;> decide
+
+/-- At 1000 kelvin iron is still ferromagnetic but nickel is
+not: the same temperature falls on different sides of the two
+Curie points. -/
+theorem curie_split_at_1000 :
+    isFerromagnetic .iron 1000 ∧ ¬ isFerromagnetic .nickel 1000 := by
+  constructor <;> unfold isFerromagnetic curieTempK <;> decide
+
+/-- At its own Curie temperature a material is no longer
+ferromagnetic: the order is lost at the point itself. -/
+theorem not_ferromagnetic_at_curie (m : MagneticMaterial) :
+    ¬ isFerromagnetic m (curieTempK m) := by
+  unfold isFerromagnetic
+  exact Nat.lt_irrefl _
+
+/-- Below the Curie point stays below it when the temperature
+falls further: cooling never destroys the magnetic order. -/
+theorem ferromagnetic_of_cooler {m : MagneticMaterial} {t1 t2 : Nat}
+    (h : isFerromagnetic m t2) (hle : t1 ≤ t2) :
+    isFerromagnetic m t1 :=
+  Nat.lt_of_le_of_lt hle h
+
+/-! ## Problem 33: Domain wall motion
+
+Rule: a magnetic field pushes a domain wall, moving the boundary
+between domains so the domain aligned with the field grows. The
+wall does not move until the field passes the pinning threshold
+set by defects in the material. Past the threshold the wall
+displacement grows with the excess field and with time: in this
+recorded step model the displacement is the excess of the field
+over the pinning field, times the number of time steps. The
+pinning field here is 5 recorded units.
+-/
+
+/-- Pinning field, in recorded units: fields at or below this
+value cannot move the wall. -/
+def wallPinningField : Nat := 5
+
+/-- Wall displacement in recorded units after `steps` time
+steps under a field: the excess field times the steps, with
+natural subtraction giving zero at or below the pinning field. -/
+def wallDisplacement (field steps : Nat) : Nat :=
+  (field - wallPinningField) * steps
+
+/-- Wall position after the motion: the start position plus the
+displacement. -/
+def wallPosition (start field steps : Nat) : Nat :=
+  start + wallDisplacement field steps
+
+theorem wallPinningField_value : wallPinningField = 5 := rfl
+
+/-- At the pinning field the wall does not move, however long
+the field is applied. -/
+theorem wallDisplacement_at_pinning (steps : Nat) :
+    wallDisplacement wallPinningField steps = 0 := by
+  unfold wallDisplacement wallPinningField
+  simp
+
+/-- Below the pinning field the wall does not move either:
+defects hold it in place. -/
+theorem wallDisplacement_below_pinning {field steps : Nat}
+    (h : field ≤ wallPinningField) :
+    wallDisplacement field steps = 0 := by
+  unfold wallDisplacement
+  have h2 : field - wallPinningField = 0 := by omega
+  rw [h2, Nat.zero_mul]
+
+/-- Worked values: field 8 for 4 steps moves the wall 12, and
+field 15 for 2 steps moves it 20. -/
+theorem wallDisplacement_examples :
+    wallDisplacement 8 4 = 12 ∧ wallDisplacement 15 2 = 20 :=
+  ⟨rfl, rfl⟩
+
+/-- A stronger field never moves the wall less in the same
+time. -/
+theorem wallDisplacement_mono_field {f1 f2 steps : Nat} (h : f1 ≤ f2) :
+    wallDisplacement f1 steps ≤ wallDisplacement f2 steps :=
+  Nat.mul_le_mul_right steps (Nat.sub_le_sub_right h _)
+
+/-- More time under the same field never moves the wall less. -/
+theorem wallDisplacement_mono_steps {field s1 s2 : Nat} (h : s1 ≤ s2) :
+    wallDisplacement field s1 ≤ wallDisplacement field s2 :=
+  Nat.mul_le_mul_left _ h
+
+/-- Past the pinning field, a positive time gives a positive
+displacement: the favoured domain really grows. -/
+theorem wallDisplacement_pos {field steps : Nat}
+    (hf : wallPinningField < field) (hs : 0 < steps) :
+    0 < wallDisplacement field steps := by
+  unfold wallDisplacement wallPinningField at *
+  exact Nat.mul_pos (by omega) hs
+
+/-- The wall only moves forward from its start: its position
+never falls behind the start position. -/
+theorem wallPosition_ge_start (start field steps : Nat) :
+    start ≤ wallPosition start field steps :=
+  Nat.le_add_right start _
+
+/-! ## Problem 34: Polymer chain length averages
+
+Rule: a polymer sample holds chains of many lengths, so its
+chain length is stated as an average, and there are two standard
+averages. The number average counts every chain equally. The
+weight average weights each chain by its own length, so long
+chains count more and the weight average is never below the
+number average. Their ratio, the polydispersity, is 1 exactly
+for a uniform sample and above 1 for a mixed sample. This
+recorded model uses two chain lengths in equal numbers: the
+number average is the plain mean of the two lengths, and the
+weight average is the sum of their squares over their sum.
+Lengths are in recorded units.
+-/
+
+/-- Number average chain length for two lengths in equal
+numbers: the plain mean, every chain counted equally. -/
+def numberAverageLength (x y : Nat) : Nat := (x + y) / 2
+
+/-- Weight average chain length for two lengths in equal
+numbers: each length weighted by itself, so the sum of the
+squares over the sum of the lengths. -/
+def weightAverageLength (x y : Nat) : Nat := (x * x + y * y) / (x + y)
+
+/-- Polydispersity in thousandths: the weight average times
+1000, divided by the number average. -/
+def polydispersityPerMille (x y : Nat) : Nat :=
+  weightAverageLength x y * 1000 / numberAverageLength x y
+
+/-- Worked values for lengths 10 and 30: the number average is
+20, and the weight average is 25, pulled up by the long chain. -/
+theorem polymerAverages_example :
+    numberAverageLength 10 30 = 20 ∧ weightAverageLength 10 30 = 25 :=
+  ⟨rfl, rfl⟩
+
+/-- The weight average sits above the number average in the
+worked mixed sample: long chains count more by weight. -/
+theorem weight_ge_number_example :
+    numberAverageLength 10 30 ≤ weightAverageLength 10 30 := by
+  decide
+
+/-- For a uniform sample both averages equal the common length:
+lengths 10 and 10 average to 10 either way. -/
+theorem polymerAverages_uniform_example :
+    numberAverageLength 10 10 = 10 ∧ weightAverageLength 10 10 = 10 :=
+  ⟨rfl, rfl⟩
+
+/-- The number average is symmetric: the order the two lengths
+are listed in does not change it. -/
+theorem numberAverageLength_symm (x y : Nat) :
+    numberAverageLength x y = numberAverageLength y x := by
+  unfold numberAverageLength
+  rw [Nat.add_comm x y]
+
+/-- The weight average is symmetric too. -/
+theorem weightAverageLength_symm (x y : Nat) :
+    weightAverageLength x y = weightAverageLength y x := by
+  unfold weightAverageLength
+  rw [Nat.add_comm x y, Nat.add_comm (x * x) (y * y)]
+
+/-- A uniform sample of any length has that length as its
+number average. -/
+theorem numberAverageLength_uniform (x : Nat) :
+    numberAverageLength x x = x := by
+  unfold numberAverageLength
+  omega
+
+/-- The number average lies between the two lengths: it never
+goes below the shorter length. -/
+theorem numberAverageLength_ge_min {x y : Nat} (h : x ≤ y) :
+    x ≤ numberAverageLength x y := by
+  unfold numberAverageLength
+  omega
+
+/-- And it never goes above the longer length. -/
+theorem numberAverageLength_le_max {x y : Nat} (h : x ≤ y) :
+    numberAverageLength x y ≤ y := by
+  unfold numberAverageLength
+  omega
+
+/-- Polydispersity of the worked mixed sample is 1250
+thousandths, above 1, while the uniform sample gives exactly
+1000 thousandths, the value 1. -/
+theorem polydispersity_examples :
+    polydispersityPerMille 10 30 = 1250 ∧
+    polydispersityPerMille 10 10 = 1000 := ⟨rfl, rfl⟩
 
 end MaterialsScience.Core

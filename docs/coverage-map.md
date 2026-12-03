@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-materials-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 25. Other Lean work covers 5. Neither covers (the gap) 20. Total 50.
+Counts: Science in Lean covers 29. Other Lean work covers 5. Neither covers (the gap) 16. Total 50.
 
 ## Bonding and crystals (8)
 
@@ -59,10 +59,10 @@ Counts: Science in Lean covers 25. Other Lean work covers 5. Neither covers (the
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 31 | Hysteresis loop area meaning | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 32 | Curie temperature order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 33 | Domain wall motion | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 34 | Polymer chain length averages | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 31 | Hysteresis loop area meaning | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave7, hysteresisLoopArea, hysteresisEnergyPerCycle, hysteresisTotalLoss, hysteresisLoopArea_example (12), hysteresisLoopArea_zero_width, hysteresisLoopArea_mono_width, hysteresisEnergyPerCycle_pos, hysteresisTotalLoss_examples (60) |
+| 32 | Curie temperature order | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave7, MagneticMaterial, curieTempK, isFerromagnetic, iron_curie (1043), cobalt_curie (1388), nickel_curie (627), gadolinium_curie (294), curieTemp_order, curieTemp_at_most_cobalt, all_ferromagnetic_at_200, curie_split_at_1000, not_ferromagnetic_at_curie |
+| 33 | Domain wall motion | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave7, wallPinningField (5), wallDisplacement, wallPosition, wallDisplacement_at_pinning, wallDisplacement_below_pinning, wallDisplacement_examples (12, 20), wallDisplacement_mono_field, wallDisplacement_mono_steps, wallDisplacement_pos |
+| 34 | Polymer chain length averages | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave7, numberAverageLength, weightAverageLength, polydispersityPerMille, polymerAverages_example (20, 25), weight_ge_number_example, polymerAverages_uniform_example, numberAverageLength_symm, numberAverageLength_uniform, polydispersity_examples (1250, 1000) |
 | 35 | Glass transition step | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 36 | Rubber elasticity from entropy | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 37 | Crosslink density and stiffness | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
