@@ -10,8 +10,10 @@ the lever rule, the eutectic point, Fick diffusion, the nucleation
 barrier, grain growth, heat treatment hardening, phase fractions
 from cooling, stress and strain, the yield offset rule, fracture
 toughness, fatigue life, creep rate with temperature, hardness
-scale conversion limits, the composite rule of mixtures, and
-semiconductor carrier counts.
+scale conversion limits, the composite rule of mixtures,
+semiconductor carrier counts, the Hall effect sign, thermal
+conductivity from carriers, the superconductor zero resistance
+state, and the magnetoresistance change.
 This file uses Lean core only. Every proof in this file is complete.
 -/
 
@@ -1212,5 +1214,307 @@ theorem totalCarriers_mono_temp {dopant t1 t2 : Nat} (h : t1 ≤ t2) :
     totalCarriers dopant t1 ≤ totalCarriers dopant t2 :=
   Nat.add_le_add_left (intrinsicCarriers_mono h) dopant
 
+/-! ## Problem 27: Hall effect sign
+
+Rule: a current in a magnetic field pushes the charge carriers
+to one side, and the Hall voltage across the sample has the sign
+of the carrier charge: positive for holes, negative for electrons.
+The size of the Hall voltage grows with the current and the field
+and falls with the carrier count and the sample thickness, but
+its sign is fixed by the carrier kind alone. In recorded units
+the drive is the positive size factor `current * field`, and the
+signed Hall voltage is the carrier charge sign times that drive.
+-/
+
+inductive HallCarrier where
+  | electron | hole
+  deriving DecidableEq, Repr
+
+/-- Charge sign of the carrier: electrons are negative, holes
+are positive. -/
+def carrierChargeSign : HallCarrier -> Int
+  | .electron => -1
+  | .hole => 1
+
+/-- Signed Hall voltage in recorded units: the carrier charge
+sign times the positive drive `current * field`. -/
+def hallVoltage (carrier : HallCarrier) (current field : Nat) : Int :=
+  carrierChargeSign carrier * (current * field : Int)
+
+theorem electron_charge_sign : carrierChargeSign .electron = -1 := rfl
+
+theorem hole_charge_sign : carrierChargeSign .hole = 1 := rfl
+
+/-- Worked examples: drive 6 gives Hall voltage -6 for electrons
+and 6 for holes, opposite signs at the same drive. -/
+theorem hallVoltage_examples :
+    hallVoltage .electron 2 3 = -6 ∧ hallVoltage .hole 2 3 = 6 :=
+  ⟨rfl, rfl⟩
+
+/-- With no current or no field there is no Hall voltage for
+either carrier kind. -/
+theorem hallVoltage_zero_drive (carrier : HallCarrier) :
+    hallVoltage carrier 0 5 = 0 ∧ hallVoltage carrier 5 0 = 0 := by
+  cases carrier <;> decide
+
+/-- The sign rule for electrons: any positive drive gives a
+negative Hall voltage. -/
+theorem hallVoltage_electron_neg {current field : Nat}
+    (hc : 0 < current) (hf : 0 < field) :
+    hallVoltage .electron current field < 0 := by
+  have h : (0 : Int) < (current * field : Int) := by
+    exact_mod_cast Nat.mul_pos hc hf
+  have heq : hallVoltage .electron current field =
+      -((current * field : Nat) : Int) := by
+    simp [hallVoltage, carrierChargeSign]
+  rw [heq]
+  omega
+
+/-- The sign rule for holes: any positive drive gives a positive
+Hall voltage. -/
+theorem hallVoltage_hole_pos {current field : Nat}
+    (hc : 0 < current) (hf : 0 < field) :
+    0 < hallVoltage .hole current field := by
+  have h : (0 : Int) < (current * field : Int) := by
+    exact_mod_cast Nat.mul_pos hc hf
+  have heq : hallVoltage .hole current field =
+      ((current * field : Nat) : Int) := by
+    simp [hallVoltage, carrierChargeSign]
+  rw [heq]
+  omega
+
+/-- The two carrier kinds always give opposite Hall voltages at
+the same drive: the electron value is the negative of the hole
+value. -/
+theorem hallVoltage_opposite (current field : Nat) :
+    hallVoltage .electron current field =
+      -hallVoltage .hole current field := by
+  unfold hallVoltage carrierChargeSign
+  simp
+
+/-! ## Problem 28: Thermal conductivity from carriers
+
+Rule: charge carriers also carry heat, so the carrier part of
+the thermal conductivity rises with the carrier count: each
+carrier carries heat in proportion to the temperature step, and
+the total is the carrier count times the per carrier step rate.
+No carriers means no carrier heat conduction, and more carriers
+or a larger temperature step never lowers the carrier thermal
+conductivity. Values are in recorded units.
+-/
+
+/-- Carrier thermal conductivity in recorded units: carrier
+count times the temperature step. -/
+def carrierThermalConductivity (carriers tempStep : Nat) : Nat :=
+  carriers * tempStep
+
+/-- No carriers, no carrier heat conduction, at any step. -/
+theorem carrierThermal_zero_carriers (tempStep : Nat) :
+    carrierThermalConductivity 0 tempStep = 0 := by
+  unfold carrierThermalConductivity
+  simp
+
+/-- At step zero there is no carrier heat conduction either. -/
+theorem carrierThermal_zero_step (carriers : Nat) :
+    carrierThermalConductivity carriers 0 = 0 := by
+  unfold carrierThermalConductivity
+  simp
+
+/-- Worked values: 10 carriers give 10 at step 1, 30 at step 3,
+and 5 carriers give 15 at step 3. -/
+theorem carrierThermal_examples :
+    carrierThermalConductivity 10 1 = 10 ∧
+    carrierThermalConductivity 10 3 = 30 ∧
+    carrierThermalConductivity 5 3 = 15 := ⟨rfl, rfl, rfl⟩
+
+/-- More carriers never lowers the carrier thermal conductivity
+at the same temperature step. -/
+theorem carrierThermal_mono_carriers {c1 c2 tempStep : Nat}
+    (h : c1 ≤ c2) :
+    carrierThermalConductivity c1 tempStep ≤
+      carrierThermalConductivity c2 tempStep :=
+  Nat.mul_le_mul_right tempStep h
+
+/-- A larger temperature step never lowers the carrier thermal
+conductivity at the same carrier count. -/
+theorem carrierThermal_mono_step {carriers t1 t2 : Nat} (h : t1 ≤ t2) :
+    carrierThermalConductivity carriers t1 ≤
+      carrierThermalConductivity carriers t2 :=
+  Nat.mul_le_mul_left carriers h
+
+/-- Positive carriers at a positive step conduct heat at a
+positive rate. -/
+theorem carrierThermal_pos {carriers tempStep : Nat}
+    (hc : 0 < carriers) (ht : 0 < tempStep) :
+    0 < carrierThermalConductivity carriers tempStep :=
+  Nat.mul_pos hc ht
+
+/-- Doubling the carrier count doubles the carrier thermal
+conductivity: the carrier part is linear in the count. -/
+theorem carrierThermal_double_carriers (carriers tempStep : Nat) :
+    carrierThermalConductivity (carriers + carriers) tempStep =
+      carrierThermalConductivity carriers tempStep +
+        carrierThermalConductivity carriers tempStep := by
+  unfold carrierThermalConductivity
+  rw [Nat.add_mul]
+
+/-! ## Problem 29: Superconductor zero resistance state
+
+Rule: below its critical temperature a superconductor carries
+current with exactly zero resistance: the superconducting state.
+At or above the critical temperature it is in the normal state
+and has its normal resistance. So a current through the
+superconducting state has no voltage drop and loses no power,
+while the same current in the normal state does. Temperatures
+and resistances are in recorded units.
+-/
+
+/-- Resistance in recorded units: zero below the critical
+temperature, the normal resistance at or above it. -/
+def superconductorResistance (normalResistance temp critical : Nat) : Nat :=
+  if temp < critical then 0 else normalResistance
+
+/-- The sample is in the superconducting state exactly when its
+temperature is below the critical temperature. -/
+def isSuperconducting (temp critical : Nat) : Prop :=
+  temp < critical
+
+/-- Voltage drop in recorded units: current times resistance. -/
+def superconductorVoltageDrop (current normalResistance temp critical : Nat) :
+    Nat :=
+  current * superconductorResistance normalResistance temp critical
+
+theorem isSuperconducting_example : isSuperconducting 3 5 := by
+  unfold isSuperconducting
+  decide
+
+theorem not_superconducting_at_critical : ¬ isSuperconducting 5 5 := by
+  unfold isSuperconducting
+  decide
+
+/-- Worked values: normal resistance 10 is 0 at temperature 3
+with critical temperature 5, and 10 at temperature 5 and 7. -/
+theorem superconductorResistance_examples :
+    superconductorResistance 10 3 5 = 0 ∧
+    superconductorResistance 10 5 5 = 10 ∧
+    superconductorResistance 10 7 5 = 10 := ⟨rfl, rfl, rfl⟩
+
+/-- The zero resistance rule: in the superconducting state the
+resistance is zero, whatever the normal resistance is. -/
+theorem superconductorResistance_zero_below {normalResistance temp critical : Nat}
+    (h : temp < critical) :
+    superconductorResistance normalResistance temp critical = 0 := by
+  unfold superconductorResistance
+  simp [h]
+
+/-- At or above the critical temperature the resistance is the
+normal resistance. -/
+theorem superconductorResistance_normal_above
+    {normalResistance temp critical : Nat} (h : critical ≤ temp) :
+    superconductorResistance normalResistance temp critical =
+      normalResistance := by
+  have h2 : ¬ temp < critical := by omega
+  unfold superconductorResistance
+  simp [h2]
+
+/-- In the superconducting state any current has zero voltage
+drop: no resistance means nothing is lost along the sample. -/
+theorem superconductorVoltageDrop_zero_below
+    {current normalResistance temp critical : Nat} (h : temp < critical) :
+    superconductorVoltageDrop current normalResistance temp critical = 0 := by
+  unfold superconductorVoltageDrop
+  rw [superconductorResistance_zero_below h, Nat.mul_zero]
+
+/-- The resistance never exceeds the normal resistance: the
+superconducting state only removes resistance, it never adds. -/
+theorem superconductorResistance_le_normal
+    (normalResistance temp critical : Nat) :
+    superconductorResistance normalResistance temp critical ≤
+      normalResistance := by
+  unfold superconductorResistance
+  split
+  · exact Nat.zero_le _
+  · exact Nat.le_refl _
+
+/-! ## Problem 30: Magnetoresistance change
+
+Rule: the resistance of a sample changes when a magnetic field
+is applied: magnetoresistance. In the recorded step model for
+ordinary magnetoresistance the change grows with the square of
+the field step and in proportion to the zero field resistance,
+so there is no change with no field, the change never lowers
+the resistance, and each extra field step adds more change
+than the last. Resistances are in recorded units.
+-/
+
+/-- Resistance change in recorded units: the zero field
+resistance times the square of the field step. -/
+def magnetoresistanceChange (zeroFieldResistance fieldStep : Nat) : Nat :=
+  zeroFieldResistance * (fieldStep * fieldStep)
+
+/-- Total resistance in the field: the zero field resistance
+plus the magnetoresistance change. -/
+def resistanceInField (zeroFieldResistance fieldStep : Nat) : Nat :=
+  zeroFieldResistance + magnetoresistanceChange zeroFieldResistance fieldStep
+
+/-- No field, no change, whatever the zero field resistance. -/
+theorem magnetoresistanceChange_zero_field (zeroFieldResistance : Nat) :
+    magnetoresistanceChange zeroFieldResistance 0 = 0 := by
+  unfold magnetoresistanceChange
+  simp
+
+/-- No zero field resistance, no change, at any field step. -/
+theorem magnetoresistanceChange_zero_resistance (fieldStep : Nat) :
+    magnetoresistanceChange 0 fieldStep = 0 := by
+  unfold magnetoresistanceChange
+  simp
+
+/-- Worked values at zero field resistance 10: the change is
+10 at field step 1, 40 at step 2, and 90 at step 3, so the
+total resistance at step 2 is 50. -/
+theorem magnetoresistance_examples :
+    magnetoresistanceChange 10 1 = 10 ∧
+    magnetoresistanceChange 10 2 = 40 ∧
+    magnetoresistanceChange 10 3 = 90 ∧
+    resistanceInField 10 2 = 50 := ⟨rfl, rfl, rfl, rfl⟩
+
+/-- A larger field step never gives a smaller change at the
+same zero field resistance. -/
+theorem magnetoresistanceChange_mono_field
+    {zeroFieldResistance f1 f2 : Nat} (h : f1 ≤ f2) :
+    magnetoresistanceChange zeroFieldResistance f1 ≤
+      magnetoresistanceChange zeroFieldResistance f2 := by
+  unfold magnetoresistanceChange
+  exact Nat.mul_le_mul_left _ (Nat.mul_le_mul h h)
+
+/-- A larger zero field resistance never gives a smaller change
+at the same field step. -/
+theorem magnetoresistanceChange_mono_resistance {r1 r2 fieldStep : Nat}
+    (h : r1 ≤ r2) :
+    magnetoresistanceChange r1 fieldStep ≤
+      magnetoresistanceChange r2 fieldStep :=
+  Nat.mul_le_mul_right _ h
+
+/-- The field never lowers the resistance: the total in the
+field is at least the zero field resistance. -/
+theorem resistanceInField_ge_zeroField (zeroFieldResistance fieldStep : Nat) :
+    zeroFieldResistance ≤
+      resistanceInField zeroFieldResistance fieldStep :=
+  Nat.le_add_right _ _
+
+/-- Positive zero field resistance at a positive field step
+gives a positive change. -/
+theorem magnetoresistanceChange_pos {zeroFieldResistance fieldStep : Nat}
+    (hr : 0 < zeroFieldResistance) (hf : 0 < fieldStep) :
+    0 < magnetoresistanceChange zeroFieldResistance fieldStep :=
+  Nat.mul_pos hr (Nat.mul_pos hf hf)
+
+/-- The field effect accelerates: the gain from step 1 to step 2
+(30 at resistance 10) exceeds the gain from step 0 to step 1
+(10 at resistance 10). -/
+theorem magnetoresistanceChange_accelerates :
+    magnetoresistanceChange 10 1 - magnetoresistanceChange 10 0 <
+      magnetoresistanceChange 10 2 - magnetoresistanceChange 10 1 := by
+  decide
 
 end MaterialsScience.Core
