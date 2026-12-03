@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-materials-science.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 37. Other Lean work covers 5. Neither covers (the gap) 8. Total 50.
+Counts: Science in Lean covers 41. Other Lean work covers 5. Neither covers (the gap) 4. Total 50.
 
 ## Bonding and crystals (8)
 
@@ -76,15 +76,15 @@ Counts: Science in Lean covers 37. Other Lean work covers 5. Neither covers (the
 | 40 | Ceramic brittleness origin | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave9, SlipMaterial, usableSlipSystems, fracturePlasticStrainPerMille, ceramic_slip_systems (2), metal_slip_systems (12), ceramic_fewer_slip_systems, plasticStrain_examples (1, 300), ceramic_more_brittle, brittleness_gaps |
 | 41 | Glass fracture mirror pattern | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave9, FractureStress, mirrorRadius, mistRadius, low_mirror_radius (30), medium_mirror_radius (15), high_mirror_radius (5), mirrorRadius_order, mistRadius_examples (60, 30, 10), mirror_lt_mist, mirrorRadius_at_most_low |
 | 42 | Fibre composite load share | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-02-wave9, fibreLoadPart, matrixLoadPart, totalLoadPart, fibreLoadSharePerMille, loadParts_sum, loadParts_example (100000, 5000, 105000), fibreLoadShare_example (952), fibreLoadShare_above_volume, fibreLoadShare_no_fibre, fibreLoadShare_all_fibre, fibreLoadPart_ratio_example |
-| 43 | Interface bond strength test | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 44 | Coating wear rate | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 43 | Interface bond strength test | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-03, typicalBondStrengthMPa, interfaceMaxLoadN, interfaceBondStrengthMPa, interfaceHolds, interfaceMaxLoad_examples (1000, 200), interfaceBondStrength_examples (20, 10), interfaceHolds_at_max, interfaceMaxLoad_mono_area, interfaceMaxLoad_mono_strength |
+| 44 | Coating wear rate | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-03, coatingWearVolume, coatingWearRatePerMetre, coatingWear_examples (1000, 2000, 500), coatingWear_mono_load, coatingWear_mono_sliding, coatingWear_double_sliding, coatingWear_add_sliding, coatingWear_pos |
 
 ## Surfaces, nanomaterials and selection (6)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 45 | Thin film growth modes | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 46 | Nanoparticle surface share | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 45 | Thin film growth modes | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-03, GrowthMode, wettingBalance, thinFilmGrowthMode, thinFilm_layer_example, thinFilm_island_example, thinFilm_mixed_example, thinFilm_modes_distinct, thinFilm_boundary_layer, wettingBalance_mono_substrate |
+| 46 | Nanoparticle surface share | Science in Lean covers | richardsondx/lean-materials-science, Core.lean file on branch steward/coverage-2026-12-03, particleTotalAtoms, particleBulkAtoms, particleSurfaceAtoms, particleSurfaceSharePerMille, particleSurface_examples (26, 98, 488), particleSurfaceShare_examples (962, 784, 488), particleSurfaceShare_order, particleSurface_le_total, particle_one_all_surface |
 | 47 | Catalyst surface site count | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 48 | Material selection index, Ashby rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 49 | Life cycle carbon per part | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |

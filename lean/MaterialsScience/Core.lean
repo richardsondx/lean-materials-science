@@ -2525,4 +2525,342 @@ the matrix load part: stiffness, not volume, sets the share. -/
 theorem fibreLoadPart_ratio_example :
     fibreLoadPart 200 500 = 20 * matrixLoadPart 10 500 := rfl
 
+/-! ## Problem 43: Interface bond strength test
+
+Rule: the strength of a bonded interface is tested by pulling
+or shearing the joint until it fails: the bond strength is the
+failure load divided by the bonded area. A joint in service
+holds exactly when the applied load is at most the bond
+strength times the bonded area, so a larger area or a stronger
+bond carries more load, and the same load gives a lower
+strength on a larger test area. In recorded units the typical
+epoxy to metal bond strength here is 20 megapascals, that is
+20 newtons per square millimetre, so a 50 square millimetre
+joint fails at 1000 newtons.
+-/
+
+/-- Typical interface bond strength, in newtons per square
+millimetre (megapascals). -/
+def typicalBondStrengthMPa : Nat := 20
+
+/-- Largest load a joint can carry, in newtons: bond strength
+times bonded area. -/
+def interfaceMaxLoadN (strengthMPa areaMm2 : Nat) : Nat :=
+  strengthMPa * areaMm2
+
+/-- Measured bond strength in megapascals: failure load in
+newtons divided by bonded area in square millimetres. -/
+def interfaceBondStrengthMPa (loadN areaMm2 : Nat) : Nat :=
+  loadN / areaMm2
+
+/-- A joint holds under a load exactly when the load is at
+most the strength times the area. -/
+def interfaceHolds (loadN strengthMPa areaMm2 : Nat) : Prop :=
+  loadN ≤ interfaceMaxLoadN strengthMPa areaMm2
+
+theorem typicalBondStrength_value : typicalBondStrengthMPa = 20 := rfl
+
+/-- Worked max load: strength 20 on an area of 50 carries
+1000 newtons, and strength 20 on an area of 10 carries 200. -/
+theorem interfaceMaxLoad_examples :
+    interfaceMaxLoadN 20 50 = 1000 ∧ interfaceMaxLoadN 20 10 = 200 :=
+  ⟨rfl, rfl⟩
+
+/-- Worked strengths: 1000 newtons on 50 square millimetres
+is 20 megapascals, and 500 newtons on the same area is 10. -/
+theorem interfaceBondStrength_examples :
+    interfaceBondStrengthMPa 1000 50 = 20 ∧
+    interfaceBondStrengthMPa 500 50 = 10 := ⟨rfl, rfl⟩
+
+/-- The holds test is exactly the load bound, by definition. -/
+theorem interfaceHolds_iff (loadN strengthMPa areaMm2 : Nat) :
+    interfaceHolds loadN strengthMPa areaMm2 ↔
+      loadN ≤ strengthMPa * areaMm2 := Iff.rfl
+
+/-- At the max load the joint holds, and one newton past it
+the joint fails the test. -/
+theorem interfaceHolds_at_max (strengthMPa areaMm2 : Nat) :
+    interfaceHolds (interfaceMaxLoadN strengthMPa areaMm2)
+      strengthMPa areaMm2 ∧
+    ¬ interfaceHolds (interfaceMaxLoadN strengthMPa areaMm2 + 1)
+      strengthMPa areaMm2 := by
+  constructor
+  · exact Nat.le_refl _
+  · unfold interfaceHolds
+    omega
+
+/-- No bonded area carries no load, whatever the strength. -/
+theorem interfaceMaxLoad_zero_area (strengthMPa : Nat) :
+    interfaceMaxLoadN strengthMPa 0 = 0 := by
+  unfold interfaceMaxLoadN
+  simp
+
+/-- A larger bonded area never carries less load at the same
+strength. -/
+theorem interfaceMaxLoad_mono_area {strength a1 a2 : Nat}
+    (h : a1 ≤ a2) :
+    interfaceMaxLoadN strength a1 ≤ interfaceMaxLoadN strength a2 :=
+  Nat.mul_le_mul_left strength h
+
+/-- A stronger bond never carries less load on the same area. -/
+theorem interfaceMaxLoad_mono_strength {s1 s2 area : Nat}
+    (h : s1 ≤ s2) :
+    interfaceMaxLoadN s1 area ≤ interfaceMaxLoadN s2 area :=
+  Nat.mul_le_mul_right area h
+
+/-- A positive strength on a positive area carries a positive
+load. -/
+theorem interfaceMaxLoad_pos {strengthMPa areaMm2 : Nat}
+    (hs : 0 < strengthMPa) (ha : 0 < areaMm2) :
+    0 < interfaceMaxLoadN strengthMPa areaMm2 :=
+  Nat.mul_pos hs ha
+
+/-! ## Problem 44: Coating wear rate
+
+Rule: a coating wears away as a loaded contact slides over
+it. By the Archard wear law the wear volume is proportional
+to the applied load and to the sliding distance, and falls
+as the coating hardness rises: double the load or double the
+distance and the wear doubles, with no load or no sliding
+there is no wear at all. In this recorded model the hardness
+and the wear coefficient are fixed for the coating, so the
+wear volume in recorded units is the load in newtons times
+the sliding distance in metres.
+-/
+
+/-- Wear volume in recorded units for the fixed coating:
+load in newtons times sliding distance in metres. -/
+def coatingWearVolume (loadN slidingM : Nat) : Nat :=
+  loadN * slidingM
+
+/-- Wear rate per metre of sliding, in recorded units: the
+wear from one metre at the given load. -/
+def coatingWearRatePerMetre (loadN : Nat) : Nat :=
+  coatingWearVolume loadN 1
+
+/-- No load means no wear, at any sliding distance. -/
+theorem coatingWear_zero_load (slidingM : Nat) :
+    coatingWearVolume 0 slidingM = 0 := by
+  unfold coatingWearVolume
+  simp
+
+/-- No sliding means no wear, at any load. -/
+theorem coatingWear_zero_sliding (loadN : Nat) :
+    coatingWearVolume loadN 0 = 0 := by
+  unfold coatingWearVolume
+  simp
+
+/-- Worked values: load 10 over 100 metres wears 1000 units,
+and load 20 over the same distance wears 2000 units. -/
+theorem coatingWear_examples :
+    coatingWearVolume 10 100 = 1000 ∧
+    coatingWearVolume 20 100 = 2000 ∧
+    coatingWearVolume 10 50 = 500 := ⟨rfl, rfl, rfl⟩
+
+/-- The rate per metre at load 10 is 10 recorded units. -/
+theorem coatingWearRate_example :
+    coatingWearRatePerMetre 10 = 10 := rfl
+
+/-- More load never means less wear at the same distance. -/
+theorem coatingWear_mono_load {l1 l2 slidingM : Nat} (h : l1 ≤ l2) :
+    coatingWearVolume l1 slidingM ≤ coatingWearVolume l2 slidingM :=
+  Nat.mul_le_mul_right slidingM h
+
+/-- More sliding never means less wear at the same load. -/
+theorem coatingWear_mono_sliding {loadN d1 d2 : Nat} (h : d1 ≤ d2) :
+    coatingWearVolume loadN d1 ≤ coatingWearVolume loadN d2 :=
+  Nat.mul_le_mul_left loadN h
+
+/-- Doubling the sliding distance doubles the wear. -/
+theorem coatingWear_double_sliding (loadN slidingM : Nat) :
+    coatingWearVolume loadN (slidingM + slidingM) =
+      coatingWearVolume loadN slidingM +
+        coatingWearVolume loadN slidingM := by
+  unfold coatingWearVolume
+  rw [Nat.mul_add]
+
+/-- Positive load over a positive distance wears a positive
+volume. -/
+theorem coatingWear_pos {loadN slidingM : Nat}
+    (hl : 0 < loadN) (hd : 0 < slidingM) :
+    0 < coatingWearVolume loadN slidingM :=
+  Nat.mul_pos hl hd
+
+/-- Wear adds over consecutive sliding distances: sliding
+`d1` then `d2` wears the sum of the two separate wears. -/
+theorem coatingWear_add_sliding (loadN d1 d2 : Nat) :
+    coatingWearVolume loadN (d1 + d2) =
+      coatingWearVolume loadN d1 + coatingWearVolume loadN d2 := by
+  unfold coatingWearVolume
+  rw [Nat.mul_add]
+
+/-! ## Problem 45: Thin film growth modes
+
+Rule: a thin film grows in one of three modes, set by the
+surface energies. If the substrate surface energy covers the
+film surface energy plus the interface energy, the film wets
+the substrate and grows layer by layer (Frank van der Merwe).
+If the film surface energy alone overwhelms the substrate
+plus the interface, the film beads up into islands at once
+(Volmer Weber). Between those cases the film starts in
+layers and then switches to islands (Stranski Krastanov).
+Energies are in recorded units.
+-/
+
+inductive GrowthMode where
+  | layerByLayer | island | layerPlusIsland
+  deriving DecidableEq, Repr
+
+/-- Wetting balance in recorded units: substrate energy minus
+film energy minus interface energy, signed. -/
+def wettingBalance (substrate film interface : Int) : Int :=
+  substrate - film - interface
+
+/-- Growth mode from the three energies, by the two tests in
+the rule above, in order. -/
+def thinFilmGrowthMode (substrate film interface : Nat) : GrowthMode :=
+  if film + interface ≤ substrate then GrowthMode.layerByLayer
+  else if substrate + interface ≤ film then GrowthMode.island
+  else GrowthMode.layerPlusIsland
+
+/-- Worked layer case: energies 100, 30, 20 wet, since 30
+plus 20 is at most 100, and the balance is 50. -/
+theorem thinFilm_layer_example :
+    thinFilmGrowthMode 100 30 20 = GrowthMode.layerByLayer ∧
+    wettingBalance 100 30 20 = 50 := ⟨rfl, rfl⟩
+
+/-- Worked island case: energies 20, 100, 30 bead up, since
+20 plus 30 is at most 100, and the balance is negative. -/
+theorem thinFilm_island_example :
+    thinFilmGrowthMode 20 100 30 = GrowthMode.island ∧
+    wettingBalance 20 100 30 = -110 := ⟨rfl, rfl⟩
+
+/-- Worked mixed case: energies 50, 40, 30 pass neither test,
+so the growth is layer plus island. -/
+theorem thinFilm_mixed_example :
+    thinFilmGrowthMode 50 40 30 = GrowthMode.layerPlusIsland := rfl
+
+/-- The three worked cases are three different modes. -/
+theorem thinFilm_modes_distinct :
+    thinFilmGrowthMode 100 30 20 ≠ thinFilmGrowthMode 20 100 30 ∧
+    thinFilmGrowthMode 20 100 30 ≠ thinFilmGrowthMode 50 40 30 ∧
+    thinFilmGrowthMode 100 30 20 ≠ thinFilmGrowthMode 50 40 30 := by
+  decide
+
+/-- Layer growth holds exactly under the wetting test, in
+the worked layer and island cases recorded as a check on
+the balance sign. -/
+theorem wettingBalance_pos_of_layer_example :
+    0 < wettingBalance 100 30 20 ∧
+    wettingBalance 20 100 30 < 0 := by decide
+
+/-- A larger substrate energy never lowers the wetting
+balance at fixed film and interface energies. -/
+theorem wettingBalance_mono_substrate {f i s1 s2 : Int}
+    (h : s1 ≤ s2) :
+    wettingBalance s1 f i ≤ wettingBalance s2 f i := by
+  unfold wettingBalance
+  omega
+
+/-- A larger film energy never raises the wetting balance
+at fixed substrate and interface energies. -/
+theorem wettingBalance_mono_film {s i f1 f2 : Int}
+    (h : f1 ≤ f2) :
+    wettingBalance s f2 i ≤ wettingBalance s f1 i := by
+  unfold wettingBalance
+  omega
+
+/-- At the exact wetting boundary, film plus interface equal
+to the substrate, the balance is zero and the growth is
+still layer by layer. -/
+theorem thinFilm_boundary_layer (film interface : Nat) :
+    thinFilmGrowthMode (film + interface) film interface =
+      GrowthMode.layerByLayer := by
+  unfold thinFilmGrowthMode
+  simp
+
+/-! ## Problem 46: Nanoparticle surface share
+
+Rule: in a nanoparticle a large share of the atoms sit on
+the surface, and that share grows fast as the particle gets
+smaller, which is why nanoparticles are so reactive. In
+this recorded cube model a particle `n` atoms across holds
+`n^3` atoms in total, the inner `(n - 2)^3` atoms are bulk
+atoms, and the rest are surface atoms. The surface share in
+thousandths therefore falls from 962 at 3 atoms across, to
+784 at 5 across, to 488 at 10 across.
+-/
+
+/-- Total atoms in a cube particle `n` atoms across. -/
+def particleTotalAtoms (n : Nat) : Nat := n * n * n
+
+/-- Bulk (interior) atoms: the inner cube `(n - 2)` atoms
+across, in the same cube count. -/
+def particleBulkAtoms (n : Nat) : Nat :=
+  (n - 2) * (n - 2) * (n - 2)
+
+/-- Surface atoms: total atoms minus bulk atoms. -/
+def particleSurfaceAtoms (n : Nat) : Nat :=
+  particleTotalAtoms n - particleBulkAtoms n
+
+/-- Surface share in thousandths of all atoms. -/
+def particleSurfaceSharePerMille (n : Nat) : Nat :=
+  particleSurfaceAtoms n * 1000 / particleTotalAtoms n
+
+/-- Worked totals: 27 atoms at 3 across, 125 at 5 across,
+and 1000 at 10 across. -/
+theorem particleTotal_examples :
+    particleTotalAtoms 3 = 27 ∧ particleTotalAtoms 5 = 125 ∧
+    particleTotalAtoms 10 = 1000 := ⟨rfl, rfl, rfl⟩
+
+/-- Worked surface counts: 26 of 27 atoms are on the surface
+at 3 across, 98 of 125 at 5 across, and 488 of 1000 at 10. -/
+theorem particleSurface_examples :
+    particleSurfaceAtoms 3 = 26 ∧ particleSurfaceAtoms 5 = 98 ∧
+    particleSurfaceAtoms 10 = 488 := ⟨rfl, rfl, rfl⟩
+
+/-- Worked shares in thousandths: 962, 784, and 488, in
+that order as the particle grows. -/
+theorem particleSurfaceShare_examples :
+    particleSurfaceSharePerMille 3 = 962 ∧
+    particleSurfaceSharePerMille 5 = 784 ∧
+    particleSurfaceSharePerMille 10 = 488 := ⟨rfl, rfl, rfl⟩
+
+/-- The surface share order: smaller particles have a
+strictly larger surface share at the worked sizes. -/
+theorem particleSurfaceShare_order :
+    particleSurfaceSharePerMille 10 <
+      particleSurfaceSharePerMille 5 ∧
+    particleSurfaceSharePerMille 5 <
+      particleSurfaceSharePerMille 3 := by
+  decide
+
+/-- Surface atoms never exceed the total atoms, at any size. -/
+theorem particleSurface_le_total (n : Nat) :
+    particleSurfaceAtoms n ≤ particleTotalAtoms n :=
+  Nat.sub_le _ _
+
+/-- Bulk atoms never exceed the total atoms either, since
+the inner cube is no wider than the whole particle. -/
+theorem particleBulk_le_total (n : Nat) :
+    particleBulkAtoms n ≤ particleTotalAtoms n := by
+  unfold particleBulkAtoms particleTotalAtoms
+  have h : n - 2 ≤ n := Nat.sub_le n 2
+  exact Nat.mul_le_mul (Nat.mul_le_mul h h) h
+
+/-- The surface share never exceeds the whole 1000
+thousandths, at the worked sizes and in the 3 across case
+it is already below the whole while still above 900. -/
+theorem particleSurfaceShare_bounds :
+    particleSurfaceSharePerMille 3 ≤ 1000 ∧
+    900 < particleSurfaceSharePerMille 3 := by
+  decide
+
+/-- A one atom particle is all surface: its single atom is
+a surface atom and its share is the full 1000 thousandths. -/
+theorem particle_one_all_surface :
+    particleSurfaceAtoms 1 = 1 ∧
+    particleSurfaceSharePerMille 1 = 1000 := ⟨rfl, rfl⟩
+
+
 end MaterialsScience.Core
