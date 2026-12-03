@@ -16,8 +16,10 @@ conductivity from carriers, the superconductor zero resistance
 state, the magnetoresistance change, the hysteresis loop area,
 Curie temperature order, domain wall motion, polymer chain
 length averages, the glass transition step, rubber elasticity
-from entropy, crosslink density and stiffness, and alloy
-strengthening routes.
+from entropy, crosslink density and stiffness, alloy
+strengthening routes, the corrosion cell potential, the ceramic
+brittleness origin, the glass fracture mirror pattern, and the
+fibre composite load share.
 This file uses Lean core only. Every proof in this file is complete.
 -/
 
@@ -2166,5 +2168,361 @@ theorem strengthenedYield_precipitation_max (baseMPa : Nat)
       strengthenedYieldMPa baseMPa .precipitation :=
   Nat.add_le_add_left
     (strengtheningIncrement_at_most_precipitation route) baseMPa
+
+/-! ## Problem 39: Corrosion cell potential
+
+Rule: when two metals touch in an electrolyte they form a
+corrosion cell. Each metal has a standard electrode potential,
+and the cell potential is the cathode potential minus the anode
+potential: `E_cell = E_cathode - E_anode`. The metal with the
+lower potential is the anode and corrodes. Zinc at -760
+millivolts coupled to copper at 340 millivolts gives a cell of
+1100 millivolts, and zinc is the part that is lost. Potentials
+are signed whole numbers in millivolts.
+-/
+
+/-- Standard potential of zinc, in millivolts: the anode of
+the textbook zinc copper cell. -/
+def zincPotentialMilliV : Int := -760
+
+/-- Standard potential of iron, in millivolts. -/
+def ironPotentialMilliV : Int := -440
+
+/-- Standard potential of copper, in millivolts: the cathode
+of the textbook zinc copper cell. -/
+def copperPotentialMilliV : Int := 340
+
+/-- Cell potential in millivolts: cathode potential minus
+anode potential. -/
+def cellPotentialMilliV (cathode anode : Int) : Int :=
+  cathode - anode
+
+/-- The anode check: a metal is the anode against a partner
+exactly when its potential is the lower of the two. -/
+def isAnodeAgainst (metal partner : Int) : Prop :=
+  metal < partner
+
+theorem zinc_potential : zincPotentialMilliV = -760 := rfl
+
+theorem copper_potential : copperPotentialMilliV = 340 := rfl
+
+/-- Worked example: the zinc copper cell gives 1100
+millivolts, 340 minus -760. -/
+theorem zinc_copper_cell :
+    cellPotentialMilliV copperPotentialMilliV zincPotentialMilliV
+      = 1100 := rfl
+
+/-- Worked example: the iron copper cell gives 780 millivolts,
+smaller than the zinc copper cell. -/
+theorem iron_copper_cell :
+    cellPotentialMilliV copperPotentialMilliV ironPotentialMilliV
+      = 780 := rfl
+
+/-- Potential order: zinc sits below iron, and iron below
+copper, so zinc is the anode against both. -/
+theorem potential_order :
+    zincPotentialMilliV < ironPotentialMilliV ∧
+    ironPotentialMilliV < copperPotentialMilliV := by
+  decide
+
+/-- Zinc is the anode against copper: its potential is lower. -/
+theorem zinc_is_anode_against_copper :
+    isAnodeAgainst zincPotentialMilliV copperPotentialMilliV := by
+  unfold isAnodeAgainst zincPotentialMilliV copperPotentialMilliV
+  decide
+
+/-- A cell of a metal against itself has no potential and no
+corrosion drive: the difference is zero. -/
+theorem cell_self_zero (potential : Int) :
+    cellPotentialMilliV potential potential = 0 := by
+  unfold cellPotentialMilliV
+  omega
+
+/-- The sign rule: the cell potential is positive exactly
+when the cathode potential is above the anode potential. -/
+theorem cellPotential_pos {cathode anode : Int}
+    (h : anode < cathode) :
+    0 < cellPotentialMilliV cathode anode := by
+  unfold cellPotentialMilliV
+  omega
+
+/-- Swapping the two metals reverses the sign of the cell
+potential: the old cathode becomes the anode. -/
+theorem cellPotential_swap (cathode anode : Int) :
+    cellPotentialMilliV anode cathode =
+      -cellPotentialMilliV cathode anode := by
+  unfold cellPotentialMilliV
+  omega
+
+/-- A higher cathode potential never lowers the cell
+potential at a fixed anode. -/
+theorem cellPotential_mono_cathode {a c1 c2 : Int} (h : c1 ≤ c2) :
+    cellPotentialMilliV c1 a ≤ cellPotentialMilliV c2 a := by
+  unfold cellPotentialMilliV
+  omega
+
+/-! ## Problem 40: Ceramic brittleness origin
+
+Rule: a metal bends before it breaks because its atoms can
+slip past each other on many slip systems, while a ceramic
+cannot. The strong directional bonds in a ceramic lock the
+atoms in place, only a few slip systems can move at all, and
+a crack tip cannot blunt itself by slip, so the part breaks
+with almost no plastic strain. In this recorded table a
+typical metal has 12 usable slip systems and 300 thousandths
+of plastic strain before fracture, while a typical ceramic
+has 2 usable slip systems and 1 thousandth.
+-/
+
+inductive SlipMaterial where
+  | ceramic | metal
+  deriving DecidableEq, Repr
+
+/-- Usable slip systems at room temperature: the count of
+directions along which atoms can slip past each other. -/
+def usableSlipSystems : SlipMaterial -> Nat
+  | .ceramic => 2
+  | .metal => 12
+
+/-- Plastic strain before fracture, in thousandths: how far
+the material can deform for good before it breaks. -/
+def fracturePlasticStrainPerMille : SlipMaterial -> Nat
+  | .ceramic => 1
+  | .metal => 300
+
+theorem ceramic_slip_systems : usableSlipSystems .ceramic = 2 := rfl
+
+theorem metal_slip_systems : usableSlipSystems .metal = 12 := rfl
+
+/-- The origin in one line: the ceramic has strictly fewer
+usable slip systems than the metal. -/
+theorem ceramic_fewer_slip_systems :
+    usableSlipSystems .ceramic < usableSlipSystems .metal := by
+  decide
+
+/-- Worked values: the ceramic breaks after 1 thousandth of
+plastic strain, the metal after 300 thousandths. -/
+theorem plasticStrain_examples :
+    fracturePlasticStrainPerMille .ceramic = 1 ∧
+    fracturePlasticStrainPerMille .metal = 300 := ⟨rfl, rfl⟩
+
+/-- The brittleness order: the ceramic takes strictly less
+plastic strain before fracture than the metal. -/
+theorem ceramic_more_brittle :
+    fracturePlasticStrainPerMille .ceramic < fracturePlasticStrainPerMille .metal := by
+  decide
+
+/-- Both materials have some slip and some plastic strain:
+the ceramic is limited, not at a zero that would make the
+comparison empty. -/
+theorem slip_systems_pos (m : SlipMaterial) :
+    0 < usableSlipSystems m := by
+  cases m <;> decide
+
+theorem plasticStrain_pos (m : SlipMaterial) :
+    0 < fracturePlasticStrainPerMille m := by
+  cases m <;> decide
+
+/-- No material in the table outlasts the metal in plastic
+strain, and none has more slip systems than the metal. -/
+theorem plasticStrain_at_most_metal (m : SlipMaterial) :
+    fracturePlasticStrainPerMille m ≤ fracturePlasticStrainPerMille .metal := by
+  cases m <;> decide
+
+theorem slipSystems_at_most_metal (m : SlipMaterial) :
+    usableSlipSystems m ≤ usableSlipSystems .metal := by
+  cases m <;> decide
+
+/-- The gap is large on both counts at once: 10 fewer slip
+systems and 299 fewer thousandths of plastic strain. -/
+theorem brittleness_gaps :
+    usableSlipSystems .metal - usableSlipSystems .ceramic = 10 ∧
+    fracturePlasticStrainPerMille .metal - fracturePlasticStrainPerMille .ceramic
+      = 299 := ⟨rfl, rfl⟩
+
+/-! ## Problem 41: Glass fracture mirror pattern
+
+Rule: a broken glass surface shows three zones around the
+break origin: a smooth mirror zone first, then a misty zone,
+then a rough hackle zone where the crack splits. The mirror
+zone is small when the break stress was high and large when
+it was low, because a faster crack leaves the smooth zone
+sooner: the mirror radius falls as the fracture stress
+rises. In this recorded step table the mirror radius is 30
+recorded units at low stress, 15 at medium stress, and 5 at
+high stress, and the mist zone ends at twice the mirror
+radius on each level.
+-/
+
+inductive FractureStress where
+  | low | medium | high
+  deriving DecidableEq, Repr
+
+/-- Mirror radius in recorded units at each stress level:
+the smooth zone around the break origin. -/
+def mirrorRadius : FractureStress -> Nat
+  | .low => 30
+  | .medium => 15
+  | .high => 5
+
+/-- Mist radius in recorded units: where the misty zone
+ends, twice the mirror radius at the same stress level. -/
+def mistRadius (s : FractureStress) : Nat :=
+  2 * mirrorRadius s
+
+theorem low_mirror_radius : mirrorRadius .low = 30 := rfl
+
+theorem medium_mirror_radius : mirrorRadius .medium = 15 := rfl
+
+theorem high_mirror_radius : mirrorRadius .high = 5 := rfl
+
+/-- The pattern rule: a higher break stress gives a strictly
+smaller mirror zone. -/
+theorem mirrorRadius_order :
+    mirrorRadius .high < mirrorRadius .medium ∧
+    mirrorRadius .medium < mirrorRadius .low := by
+  decide
+
+/-- Worked mist values: 60 at low stress, 30 at medium, and
+10 at high, each twice its mirror radius. -/
+theorem mistRadius_examples :
+    mistRadius .low = 60 ∧ mistRadius .medium = 30 ∧
+    mistRadius .high = 10 := ⟨rfl, rfl, rfl⟩
+
+/-- The mist zone always extends past the mirror zone: its
+radius is strictly larger at every stress level. -/
+theorem mirror_lt_mist (s : FractureStress) :
+    mirrorRadius s < mistRadius s := by
+  cases s <;> decide
+
+/-- The mirror radius is positive at every level: there is
+always a smooth zone, however small. -/
+theorem mirrorRadius_pos (s : FractureStress) :
+    0 < mirrorRadius s := by
+  cases s <;> decide
+
+/-- No stress level has a mirror radius above the low stress
+value: 30 is the largest mirror in the table. -/
+theorem mirrorRadius_at_most_low (s : FractureStress) :
+    mirrorRadius s ≤ mirrorRadius .low := by
+  cases s <;> decide
+
+/-- The mist radius keeps the same falling order as the
+mirror radius, since it is a fixed multiple of it. -/
+theorem mistRadius_order :
+    mistRadius .high < mistRadius .medium ∧
+    mistRadius .medium < mistRadius .low := by
+  decide
+
+/-- The mirror zone shrinks by a recorded step of 15 from
+low to medium stress, and by 10 from medium to high. -/
+theorem mirrorRadius_steps :
+    mirrorRadius .low - mirrorRadius .medium = 15 ∧
+    mirrorRadius .medium - mirrorRadius .high = 10 := ⟨rfl, rfl⟩
+
+/-! ## Problem 42: Fibre composite load share
+
+Rule: in a fibre composite loaded along the fibres, fibre and
+matrix stretch together, so the stiffer part carries more of
+the load per unit of volume: the load in each part is its
+stiffness times its volume share. The fibre load share is
+therefore `Ef * Vf / (Ef * Vf + Em * Vm)`, far above the
+fibre volume share when the fibre is much stiffer than the
+matrix. Shares are in thousandths, stiffness in gigapascals,
+and the worked case is fibre 200 and matrix 10 at half fibre
+by volume, where the fibre carries 952 thousandths of the
+load on 500 thousandths of the volume.
+-/
+
+/-- Load carried by the fibre part, in recorded units:
+fibre stiffness times fibre thousandths. -/
+def fibreLoadPart (fibreGPa fibrePerMille : Nat) : Nat :=
+  fibreGPa * fibrePerMille
+
+/-- Load carried by the matrix part, in recorded units:
+matrix stiffness times the remaining thousandths. -/
+def matrixLoadPart (matrixGPa fibrePerMille : Nat) : Nat :=
+  matrixGPa * (1000 - fibrePerMille)
+
+/-- Total load in recorded units: the two parts together. -/
+def totalLoadPart (fibreGPa matrixGPa fibrePerMille : Nat) : Nat :=
+  fibreLoadPart fibreGPa fibrePerMille +
+    matrixLoadPart matrixGPa fibrePerMille
+
+/-- Fibre share of the load, in thousandths of the total. -/
+def fibreLoadSharePerMille
+    (fibreGPa matrixGPa fibrePerMille : Nat) : Nat :=
+  fibreLoadPart fibreGPa fibrePerMille * 1000 /
+    totalLoadPart fibreGPa matrixGPa fibrePerMille
+
+/-- The two load parts add back to the total load, by the
+way the total is built. -/
+theorem loadParts_sum (fibreGPa matrixGPa fibrePerMille : Nat) :
+    fibreLoadPart fibreGPa fibrePerMille +
+      matrixLoadPart matrixGPa fibrePerMille =
+    totalLoadPart fibreGPa matrixGPa fibrePerMille := rfl
+
+/-- Worked load parts: fibre 200 at half volume carries a
+part of 100000, the matrix part is 5000, total 105000. -/
+theorem loadParts_example :
+    fibreLoadPart 200 500 = 100000 ∧
+    matrixLoadPart 10 500 = 5000 ∧
+    totalLoadPart 200 10 500 = 105000 := ⟨rfl, rfl, rfl⟩
+
+/-- Worked share: the fibre carries 952 thousandths of the
+load on half the volume, well above its volume share. -/
+theorem fibreLoadShare_example :
+    fibreLoadSharePerMille 200 10 500 = 952 := rfl
+
+/-- The worked share beats the volume share: 952 thousandths
+of load on 500 thousandths of volume. -/
+theorem fibreLoadShare_above_volume :
+    500 < fibreLoadSharePerMille 200 10 500 := by decide
+
+/-- With no fibre the fibre carries no load at all. -/
+theorem fibreLoadShare_no_fibre (fibreGPa matrixGPa : Nat) :
+    fibreLoadSharePerMille fibreGPa matrixGPa 0 = 0 := by
+  unfold fibreLoadSharePerMille fibreLoadPart
+  simp
+
+/-- All fibre means the fibre carries the whole load: its
+share is the full 1000 thousandths. -/
+theorem fibreLoadShare_all_fibre (fibreGPa : Nat)
+    (hf : 0 < fibreGPa) :
+    fibreLoadSharePerMille fibreGPa 10 1000 = 1000 := by
+  have hb : 0 < fibreGPa * 1000 := Nat.mul_pos hf (by decide)
+  have htot : totalLoadPart fibreGPa 10 1000 = fibreGPa * 1000 := by
+    unfold totalLoadPart fibreLoadPart matrixLoadPart
+    omega
+  unfold fibreLoadSharePerMille fibreLoadPart
+  rw [htot]
+  exact Nat.mul_div_cancel_left 1000 hb
+
+/-- Each load part is at most the total load: neither part
+can carry more than the whole. -/
+theorem loadParts_le_total (fibreGPa matrixGPa fibrePerMille : Nat) :
+    fibreLoadPart fibreGPa fibrePerMille ≤
+      totalLoadPart fibreGPa matrixGPa fibrePerMille ∧
+    matrixLoadPart matrixGPa fibrePerMille ≤
+      totalLoadPart fibreGPa matrixGPa fibrePerMille :=
+  ⟨Nat.le_add_right _ _, Nat.le_add_left _ _⟩
+
+/-- More fibre volume never lowers the fibre load part at a
+fixed fibre stiffness. -/
+theorem fibreLoadPart_mono {fibreGPa v1 v2 : Nat} (h : v1 ≤ v2) :
+    fibreLoadPart fibreGPa v1 ≤ fibreLoadPart fibreGPa v2 :=
+  Nat.mul_le_mul_left fibreGPa h
+
+/-- A stiffer fibre never lowers the fibre load part at a
+fixed fibre volume. -/
+theorem fibreLoadPart_mono_stiffness {f1 f2 fibrePerMille : Nat}
+    (h : f1 ≤ f2) :
+    fibreLoadPart f1 fibrePerMille ≤ fibreLoadPart f2 fibrePerMille :=
+  Nat.mul_le_mul_right fibrePerMille h
+
+/-- In the worked case the fibre load part is twenty times
+the matrix load part: stiffness, not volume, sets the share. -/
+theorem fibreLoadPart_ratio_example :
+    fibreLoadPart 200 500 = 20 * matrixLoadPart 10 500 := rfl
 
 end MaterialsScience.Core
