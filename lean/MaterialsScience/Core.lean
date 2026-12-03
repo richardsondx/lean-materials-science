@@ -9,7 +9,9 @@ the sign of grain boundary energy, dislocation Burgers vectors,
 the lever rule, the eutectic point, Fick diffusion, the nucleation
 barrier, grain growth, heat treatment hardening, phase fractions
 from cooling, stress and strain, the yield offset rule, fracture
-toughness, and fatigue life.
+toughness, fatigue life, creep rate with temperature, hardness
+scale conversion limits, the composite rule of mixtures, and
+semiconductor carrier counts.
 This file uses Lean core only. Every proof in this file is complete.
 -/
 
@@ -928,5 +930,287 @@ theorem minerDamage_examples :
     minerDamagePerMille 50000 (fatigueLifeCycles .medium) = 500 ∧
     minerDamagePerMille 100000 (fatigueLifeCycles .medium) = 1000 :=
   ⟨rfl, rfl, rfl⟩
+
+/-! ## Problem 20: Creep rate with temperature
+
+Rule: at constant load a metal held hot deforms slowly with
+time: creep. In the steady (secondary) stage the creep rate
+rises steeply with temperature and with stress: hotter or more
+heavily loaded material creeps faster, and at low temperature
+the rate is negligible. In this recorded step model the rate,
+in microstrain per hour, is the stress in megapascals times
+the square of the temperature step above a threshold step, so
+each extra temperature step adds more rate than the last.
+-/
+
+/-- Steady creep rate in microstrain per hour, recorded step
+model: stress times the square of the temperature step. -/
+def creepRateMicro (stressMPa tempStep : Nat) : Nat :=
+  stressMPa * (tempStep * tempStep)
+
+/-- At the threshold step (step 0) there is no recorded creep. -/
+theorem creepRate_zero_temp (stressMPa : Nat) :
+    creepRateMicro stressMPa 0 = 0 := by
+  unfold creepRateMicro
+  simp
+
+/-- No stress, no creep, at any temperature step. -/
+theorem creepRate_zero_stress (tempStep : Nat) :
+    creepRateMicro 0 tempStep = 0 := by
+  unfold creepRateMicro
+  simp
+
+/-- Worked values at stress 100: step 1 gives 100, step 2 gives
+400, and step 3 gives 900 microstrain per hour. -/
+theorem creepRate_examples :
+    creepRateMicro 100 1 = 100 ∧ creepRateMicro 100 2 = 400 ∧
+    creepRateMicro 100 3 = 900 := ⟨rfl, rfl, rfl⟩
+
+/-- Hotter never creeps slower: a larger temperature step never
+gives a smaller rate at the same stress. -/
+theorem creepRate_mono_temp {stress t1 t2 : Nat} (h : t1 ≤ t2) :
+    creepRateMicro stress t1 ≤ creepRateMicro stress t2 := by
+  unfold creepRateMicro
+  exact Nat.mul_le_mul_left stress (Nat.mul_le_mul h h)
+
+/-- More stress never means less creep at the same temperature. -/
+theorem creepRate_mono_stress {s1 s2 tempStep : Nat} (h : s1 ≤ s2) :
+    creepRateMicro s1 tempStep ≤ creepRateMicro s2 tempStep :=
+  Nat.mul_le_mul_right _ h
+
+/-- Positive stress at a positive temperature step creeps at a
+positive rate. -/
+theorem creepRate_pos {stress tempStep : Nat}
+    (hs : 0 < stress) (ht : 0 < tempStep) :
+    0 < creepRateMicro stress tempStep :=
+  Nat.mul_pos hs (Nat.mul_pos ht ht)
+
+/-- The temperature effect accelerates: the gain from step 1 to
+step 2 (300 at stress 100) exceeds the gain from step 0 to
+step 1 (100 at stress 100). -/
+theorem creepRate_accelerates :
+    creepRateMicro 100 1 - creepRateMicro 100 0 <
+      creepRateMicro 100 2 - creepRateMicro 100 1 := by
+  decide
+
+/-! ## Problem 21: Hardness scale conversion limits
+
+Rule: hardness scales (Vickers, Brinell, Rockwell) measure the
+same resistance to indentation, and conversion tables between
+them are only approximate and only valid inside a stated range.
+For steel the Vickers to Brinell table used here is valid for
+Vickers values from 1 up to 650: inside the range the Brinell
+value is about 95 percent of the Vickers value, and outside
+the range no conversion is recorded at all, because the
+indenters and the material response change character there.
+-/
+
+/-- Highest Vickers value covered by the conversion table. -/
+def hardnessConversionLimitHV : Nat := 650
+
+/-- A Vickers value can be converted exactly when it is
+positive and at most the table limit. -/
+def hardnessConvertible (hv : Nat) : Prop :=
+  0 < hv ∧ hv ≤ hardnessConversionLimitHV
+
+/-- Approximate Brinell value from a Vickers value, in the
+table range: 95 percent of the Vickers value, rounded down
+by whole number division. -/
+def brinellFromVickers (hv : Nat) : Nat := hv * 95 / 100
+
+theorem hardnessConversionLimit_value :
+    hardnessConversionLimitHV = 650 := rfl
+
+/-- Worked conversions: 200 Vickers gives 190 Brinell, and
+400 Vickers gives 380 Brinell. -/
+theorem brinellFromVickers_examples :
+    brinellFromVickers 200 = 190 ∧ brinellFromVickers 400 = 380 :=
+  ⟨rfl, rfl⟩
+
+/-- The top of the table is convertible, and one step past it
+is not: the limit is a real limit, not a guide. -/
+theorem hardness_limit_boundary :
+    hardnessConvertible hardnessConversionLimitHV ∧
+    ¬ hardnessConvertible (hardnessConversionLimitHV + 1) := by
+  constructor
+  · unfold hardnessConvertible hardnessConversionLimitHV
+    decide
+  · unfold hardnessConvertible hardnessConversionLimitHV
+    decide
+
+/-- Zero hardness is not convertible either: the table starts
+at positive values. -/
+theorem hardness_zero_not_convertible :
+    ¬ hardnessConvertible 0 := by
+  unfold hardnessConvertible
+  omega
+
+/-- Conversion never raises the value in this range pair: the
+recorded Brinell value at 200 is below the Vickers value. -/
+theorem brinellFromVickers_below_example :
+    brinellFromVickers 200 < 200 := by decide
+
+/-- Inside the table a larger Vickers value never converts to
+a smaller Brinell value at the recorded worked points, and
+the conversion is monotone in general. -/
+theorem brinellFromVickers_mono {a b : Nat} (h : a ≤ b) :
+    brinellFromVickers a ≤ brinellFromVickers b := by
+  unfold brinellFromVickers
+  exact Nat.div_le_div_right (Nat.mul_le_mul_right 95 h)
+
+/-! ## Problem 22: Composite rule of mixtures
+
+Rule: for a fibre composite loaded along the fibres, the
+stiffness is the volume weighted mean of the fibre and matrix
+stiffnesses, the rule of mixtures: `E = Ef * Vf + Em * Vm`
+with `Vf + Vm = 1`. So the composite stiffness lies between
+the matrix and fibre values, equals the matrix value with no
+fibre, equals the fibre value when all fibre, and rises with
+the fibre share when the fibre is stiffer than the matrix.
+Fibre share is in thousandths, stiffness in gigapascals, and
+the weighted sum is recorded times 1000 to stay whole.
+-/
+
+/-- Rule of mixtures stiffness times 1000: fibre stiffness
+times fibre thousandths plus matrix stiffness times the
+remaining thousandths. -/
+def compositeModulusTimesThousand
+    (fibreGPa matrixGPa fibrePerMille : Nat) : Nat :=
+  fibreGPa * fibrePerMille + matrixGPa * (1000 - fibrePerMille)
+
+/-- Rule of mixtures stiffness in gigapascals. -/
+def compositeModulusGPa
+    (fibreGPa matrixGPa fibrePerMille : Nat) : Nat :=
+  compositeModulusTimesThousand fibreGPa matrixGPa fibrePerMille / 1000
+
+/-- With no fibre the composite is just the matrix. -/
+theorem composite_no_fibre (fibreGPa matrixGPa : Nat) :
+    compositeModulusGPa fibreGPa matrixGPa 0 = matrixGPa := by
+  unfold compositeModulusGPa compositeModulusTimesThousand
+  simp
+
+/-- All fibre gives the fibre stiffness. -/
+theorem composite_all_fibre (fibreGPa matrixGPa : Nat) :
+    compositeModulusGPa fibreGPa matrixGPa 1000 = fibreGPa := by
+  unfold compositeModulusGPa compositeModulusTimesThousand
+  simp [Nat.mul_div_cancel _ (by decide : 0 < 1000)]
+
+/-- Worked example: fibre 200, matrix 10, half fibre by volume
+gives 105 gigapascals, the plain mean of the two values. -/
+theorem composite_half_example :
+    compositeModulusGPa 200 10 500 = 105 := rfl
+
+/-- The two shares add back to the whole: fibre thousandths
+plus matrix thousandths is 1000 whenever the fibre share is
+at most the whole. -/
+theorem composite_shares_sum {fibrePerMille : Nat}
+    (h : fibrePerMille ≤ 1000) :
+    fibrePerMille + (1000 - fibrePerMille) = 1000 := by omega
+
+/-- Bounds: with fibre at least as stiff as the matrix and a
+fibre share of at most the whole, the weighted sum times 1000
+lies between the matrix and fibre values times 1000. -/
+theorem composite_bounds {fibreGPa matrixGPa fibrePerMille : Nat}
+    (hfm : matrixGPa ≤ fibreGPa) (hv : fibrePerMille ≤ 1000) :
+    matrixGPa * 1000 ≤
+      compositeModulusTimesThousand fibreGPa matrixGPa fibrePerMille ∧
+    compositeModulusTimesThousand fibreGPa matrixGPa fibrePerMille ≤
+      fibreGPa * 1000 := by
+  unfold compositeModulusTimesThousand
+  have hsum : fibrePerMille + (1000 - fibrePerMille) = 1000 := by omega
+  constructor
+  · calc matrixGPa * 1000
+        = matrixGPa * fibrePerMille + matrixGPa * (1000 - fibrePerMille) := by
+          rw [← Nat.mul_add, hsum]
+    _ ≤ fibreGPa * fibrePerMille + matrixGPa * (1000 - fibrePerMille) :=
+        Nat.add_le_add_right (Nat.mul_le_mul_right fibrePerMille hfm) _
+  · calc fibreGPa * fibrePerMille + matrixGPa * (1000 - fibrePerMille)
+        ≤ fibreGPa * fibrePerMille + fibreGPa * (1000 - fibrePerMille) :=
+          Nat.add_le_add_left (Nat.mul_le_mul_right _ hfm) _
+    _ = fibreGPa * 1000 := by rw [← Nat.mul_add, hsum]
+
+/-- More fibre never softens the composite when the fibre is
+at least as stiff as the matrix, on the times 1000 scale. -/
+theorem composite_mono_fibre {fibreGPa matrixGPa v1 v2 : Nat}
+    (hfm : matrixGPa ≤ fibreGPa) (hv : v1 ≤ v2) (hv2 : v2 ≤ 1000) :
+    compositeModulusTimesThousand fibreGPa matrixGPa v1 ≤
+      compositeModulusTimesThousand fibreGPa matrixGPa v2 := by
+  unfold compositeModulusTimesThousand
+  have hr : 1000 - v1 = (1000 - v2) + (v2 - v1) := by omega
+  calc fibreGPa * v1 + matrixGPa * (1000 - v1)
+      = fibreGPa * v1 + matrixGPa * (1000 - v2) + matrixGPa * (v2 - v1) := by
+        rw [hr, Nat.mul_add]; omega
+  _ ≤ fibreGPa * v1 + matrixGPa * (1000 - v2) + fibreGPa * (v2 - v1) :=
+      Nat.add_le_add_left (Nat.mul_le_mul_right _ hfm) _
+  _ = fibreGPa * v2 + matrixGPa * (1000 - v2) := by
+      have hF : fibreGPa * v2
+          = fibreGPa * v1 + fibreGPa * (v2 - v1) := by
+        rw [← Nat.mul_add, Nat.add_sub_cancel' hv]
+      rw [hF]; omega
+
+/-! ## Problem 26: Semiconductor carrier count
+
+Rule: the carriers available for conduction in a semiconductor
+come from thermal generation across the band gap plus any
+dopant atoms added on purpose. The thermally generated
+(intrinsic) count rises steeply with temperature, doubling at
+each recorded temperature step in this model, while doping
+adds a fixed count at every temperature. The total carrier
+count is the sum, so it never falls as temperature or doping
+rises. Counts are in recorded units of 10^10 per cubic
+centimetre, with a base intrinsic count of 1 unit at step 0.
+-/
+
+/-- Intrinsic (thermal) carrier count at a temperature step:
+1 unit at step 0, doubling at each step. -/
+def intrinsicCarriers (tempStep : Nat) : Nat := 2 ^ tempStep
+
+/-- Total carrier count: dopant carriers plus intrinsic. -/
+def totalCarriers (dopant tempStep : Nat) : Nat :=
+  dopant + intrinsicCarriers tempStep
+
+/-- At step 0 the intrinsic count is exactly 1 unit. -/
+theorem intrinsicCarriers_zero : intrinsicCarriers 0 = 1 := rfl
+
+/-- Worked intrinsic values: 2 at step 1, 8 at step 3, and
+32 at step 5, doubling at every step. -/
+theorem intrinsicCarriers_examples :
+    intrinsicCarriers 1 = 2 ∧ intrinsicCarriers 3 = 8 ∧
+    intrinsicCarriers 5 = 32 := ⟨rfl, rfl, rfl⟩
+
+/-- Each step exactly doubles the intrinsic count. -/
+theorem intrinsicCarriers_step (tempStep : Nat) :
+    intrinsicCarriers (tempStep + 1) = 2 * intrinsicCarriers tempStep := by
+  unfold intrinsicCarriers
+  rw [Nat.pow_succ]
+  exact Nat.mul_comm _ _
+
+/-- Hotter never means fewer intrinsic carriers. -/
+theorem intrinsicCarriers_mono {t1 t2 : Nat} (h : t1 ≤ t2) :
+    intrinsicCarriers t1 ≤ intrinsicCarriers t2 :=
+  Nat.pow_le_pow_right (by decide) h
+
+/-- The intrinsic count is always positive. -/
+theorem intrinsicCarriers_pos (tempStep : Nat) :
+    0 < intrinsicCarriers tempStep :=
+  Nat.pow_pos (by decide)
+
+/-- With no doping the total is the intrinsic count, and any
+doping raises the total at the same temperature. -/
+theorem totalCarriers_no_doping (tempStep : Nat) :
+    totalCarriers 0 tempStep = intrinsicCarriers tempStep := by
+  unfold totalCarriers
+  simp
+
+theorem totalCarriers_mono_dopant {d1 d2 tempStep : Nat}
+    (h : d1 ≤ d2) :
+    totalCarriers d1 tempStep ≤ totalCarriers d2 tempStep :=
+  Nat.add_le_add_right h _
+
+/-- Hotter never lowers the total count at fixed doping. -/
+theorem totalCarriers_mono_temp {dopant t1 t2 : Nat} (h : t1 ≤ t2) :
+    totalCarriers dopant t1 ≤ totalCarriers dopant t2 :=
+  Nat.add_le_add_left (intrinsicCarriers_mono h) dopant
+
 
 end MaterialsScience.Core
