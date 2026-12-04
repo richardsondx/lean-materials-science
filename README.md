@@ -4,13 +4,13 @@
 [![Lean 4](https://img.shields.io/badge/Lean-v4.36.0-blue)](https://github.com/leanprover/lean4/releases/tag/v4.36.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Materials science in Lean: definitions for lattices, defects, stress, and failure, stated in Lean, with Lean-checked proofs about them.
+Materials science in Lean: definitions for lattices, defects, stress, and failure, stated in Lean. This library holds Lean-checked proofs for its bench problems. 43 of its 45 bench proofs are standalone.
 
 ## Where it sits
 
 | **UPSTREAM** · [Mathlib](https://github.com/leanprover-community/mathlib4) ↑ |
 | --- |
-| Mathlib is the community mathematics library for Lean: algebra, geometry, and analysis. This library does not import Mathlib yet. It uses Lean core only. |
+| Mathlib is the community mathematics library for Lean. This library does not import Mathlib. This library covers: algebra, geometry, and analysis. |
 | **THIS PROGRAM** · [Science in Lean](https://github.com/richardsondx/science-in-lean) |
 | This library is one of the nine libraries of Science in Lean. The floor of materials science comes first. |
 | **ADJACENT** · [Physics in Lean](https://github.com/richardsondx/physics-in-lean) → · [Physlib](https://github.com/leanprover-community/physlib) → · [CSLib](https://github.com/leanprover/cslib) → · [lean-chemistry](https://github.com/richardsondx/lean-chemistry) → |
@@ -22,7 +22,7 @@ Libraries in this program for this field: 1. This repo is this program's library
 
 The chart sorts the 50 bench problems for materials science, in 7 subfields. Each problem sits in exactly one set.
 
-- Materials science in Lean covers 45 of the 50 problems on this program's own materials science bench. Covers means the repo states the bench task, or a recorded form of that task's class, and proves it. The full rule is in the Coverage section of this README.
+- Materials science in Lean covers 45 of the 50 problems on this program's own materials science bench. Covers means the repo states the bench task, or a recorded form of that task's class, and proves it.
 - Other Lean work covers: 5 problems.
 - Neither covers (the gap): 0 problems.
 
