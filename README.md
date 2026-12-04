@@ -10,7 +10,7 @@ Materials science in Lean: definitions for lattices, defects, stress, and failur
 
 | **UPSTREAM** · [Mathlib](https://github.com/leanprover-community/mathlib4) ↑ |
 | --- |
-| Mathlib is the community mathematics library for Lean. This library does not import Mathlib. This library covers: algebra, geometry, and analysis. |
+| Mathlib is the community mathematics library for Lean. Mathlib covers many areas, including algebra, geometry, and analysis. This library does not import Mathlib. It uses Lean core only. |
 | **THIS PROGRAM** · [Science in Lean](https://github.com/richardsondx/science-in-lean) |
 | This library is one of the nine libraries of Science in Lean. The floor of materials science comes first. |
 | **ADJACENT** · [Physics in Lean](https://github.com/richardsondx/physics-in-lean) → · [Physlib](https://github.com/leanprover-community/physlib) → · [CSLib](https://github.com/leanprover/cslib) → · [lean-chemistry](https://github.com/richardsondx/lean-chemistry) → |
